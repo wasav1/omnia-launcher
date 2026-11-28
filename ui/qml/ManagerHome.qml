@@ -247,7 +247,9 @@ Item {
                                 width: on ? 26 : 9; height: 9; radius: 5
                                 color: on ? Theme.color.ink : "#66FFFFFF"
                                 Behavior on width { NumberAnimation { duration: 160 } }
-                                MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: home.featuredIndex = dot.index }
+                                MouseArea { hoverEnabled: true; anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: home.featuredIndex = dot.index
+                                    HoverTint {}
+                                }
                             }
                         }
                     }
@@ -352,7 +354,9 @@ Item {
                                 Text {
                                     anchors.right: parent.right
                                     text: qsTr("Ver todo"); color: Theme.color.accentLight; font.family: Theme.font.family; font.pixelSize: 13; font.weight: Font.Bold
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: home.manager.selectPage("installs") }
+                                    MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: home.manager.selectPage("installs")
+                                        HoverTint {}
+                                    }
                                 }
                             }
                             Repeater {

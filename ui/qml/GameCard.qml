@@ -262,7 +262,9 @@ Item {
                         visible:card.savesCount > 0
                         text:card.savesOpen ? qsTr("Ocultar ranuras") : qsTr("Ver ranuras (%1)").arg(card.savesCount)
                         color:card.accent; font.family:"Hanken Grotesk"; font.pixelSize:12; font.weight:Font.DemiBold
-                        MouseArea { anchors.fill:parent; cursorShape:Qt.PointingHandCursor; onClicked:card.savesOpen=!card.savesOpen }
+                        MouseArea { hoverEnabled: true; anchors.fill:parent; cursorShape:Qt.PointingHandCursor; onClicked:card.savesOpen=!card.savesOpen
+                            HoverTint {}
+                        }
                     }
                     ListView {
                         visible: card.savesOpen

@@ -87,7 +87,7 @@ Item {
             Text { anchors.verticalCenter: parent.verticalCenter; text: primary.label; font.family: Theme.font.family; font.pixelSize: Theme.font.size.title; font.weight: Font.DemiBold
                 color: rd.local ? "white" : (primary.enabledAction ? Theme.color.accentInk : Theme.color.muted) }
         }
-        MouseArea {
+        MouseArea { hoverEnabled: true;
             anchors.fill: parent
             enabled: primary.enabledAction
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -96,6 +96,7 @@ Item {
                 else if (rd.local) rd.manager.launch(rd.local)
                 else rd.manager.startPackageInstall()
             }
+            HoverTint {}
         }
     }
 
@@ -109,6 +110,7 @@ Item {
         Text { visible: !rd.manager.packagesBusy && rd.manager.packageOptions.length === 0 && !!rd.manager.packageMessage; width: parent.width
             text: rd.manager.packageMessage; color: Theme.color.muted; font.family: Theme.font.family; font.pixelSize: Theme.font.size.small; wrapMode: Text.WordWrap }
         ComboBox {
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
             id: packageChoice
             visible: rd.manager.packageOptions.length > 0
             width: parent.width; height: 34
@@ -142,7 +144,9 @@ Item {
                 color: rd.manager.acceptLicense ? Theme.color.accent : "transparent"
                 border.color: rd.manager.acceptLicense ? Theme.color.accent : Theme.color.muted
                 LucideIcon { visible: rd.manager.acceptLicense; anchors.centerIn: parent; width: 14; height: 14; name: "check"; color: Theme.color.accentInk }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: rd.manager.acceptLicense = !rd.manager.acceptLicense }
+                MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: rd.manager.acceptLicense = !rd.manager.acceptLicense
+                    HoverTint {}
+                }
             }
             Text { width: packageBox.width - 28; text: qsTr("Acepto la licencia y la descarga desde la fuente indicada."); color: Theme.color.muted; font.family: Theme.font.family; font.pixelSize: Theme.font.size.small; wrapMode: Text.WordWrap }
         }

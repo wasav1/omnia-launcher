@@ -418,10 +418,11 @@ Item {
                             color: ed.host.ink
                             font.pixelSize: ed.s * 16
                         }
-                        MouseArea {
+                        MouseArea { hoverEnabled: true;
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: ed.searchArtwork()
+                            HoverTint {}
                         }
                     }
                     TextInput {
@@ -463,7 +464,9 @@ Item {
                             width: kt.implicitWidth + ed.s * 34; height: ed.s * 42; radius: height / 2
                             color: on ? ed.host.accent : Qt.rgba(1, 1, 1, 0.08)
                             Text { id: kt; anchors.centerIn: parent; text: ed.kindLabels[kc.modelData] + (ed.choice[kc.modelData] ? "  •" : ""); color: ed.host.ink; font.family: ed.host.uiFont; font.pixelSize: ed.s * 19 }
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ed.setKind(kc.modelData) }
+                            MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ed.setKind(kc.modelData)
+                                HoverTint {}
+                            }
                         }
                     }
                 }
@@ -491,10 +494,11 @@ Item {
                             textFormat: Text.PlainText
                             text: matchRow.modelData.name + (matchRow.modelData.year ? " · " + matchRow.modelData.year : "")
                         }
-                        MouseArea {
+                        MouseArea { hoverEnabled: true;
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: ed.chooseMatch(matchRow.modelData)
+                            HoverTint {}
                         }
                     }
                     Text {
@@ -539,7 +543,7 @@ Item {
                             }
                             Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"
                                         border.width: cell.sel ? 3 : 1; border.color: cell.sel ? ed.host.accent : Qt.rgba(1, 1, 1, 0.12) }
-                            MouseArea {
+                            MouseArea { hoverEnabled: true;
                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     ed.index = cell.index
@@ -548,6 +552,7 @@ Item {
                                     else if (cell.modelData.k === "fit") ed.toggleFit()
                                     else ed.applyCursor()
                                 }
+                                HoverTint {}
                             }
                         }
                     }

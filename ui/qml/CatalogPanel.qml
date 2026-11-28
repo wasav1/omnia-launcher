@@ -80,6 +80,7 @@ GlassPanel {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 8
             ComboBox {
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
                 id: sortControl
                 width: 160; height: 32
                 model: [qsTr("Año · recientes"), qsTr("Año · antiguos"), qsTr("Nombre · A–Z"), qsTr("Nombre · Z–A")]
@@ -162,7 +163,9 @@ GlassPanel {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             width: cancelText.implicitWidth + 24; height: 28; radius: Theme.radius.sm; color: Theme.color.inset; border.color: Theme.color.glassBorder
             Text { id: cancelText; anchors.centerIn: parent; text: qsTr("Cancelar vínculo"); color: Theme.color.ink; font.family: Theme.font.family; font.pixelSize: Theme.font.size.small }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: cat.manager.cancelCatalogLink() }
+            MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: cat.manager.cancelCatalogLink()
+                HoverTint {}
+            }
         }
     }
 

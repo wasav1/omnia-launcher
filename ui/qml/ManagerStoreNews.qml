@@ -178,6 +178,7 @@ Column {
                     elide: Text.ElideRight
                 }
                 Button {
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
                     text: news.current?.slug ? qsTr("Ver ficha") : qsTr("Leer noticia")
                     visible: !!news.current
                     enabled: news.canOpen

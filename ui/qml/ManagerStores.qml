@@ -312,7 +312,9 @@ Item {
                color: "#E8C872"; font.family: "Hanken Grotesk"; font.pixelSize: st.s * 14 }
         Text { anchors { right: parent.right; rightMargin: st.s * 14; verticalCenter: parent.verticalCenter } text: qsTr("Conectar")
                color: "#F0F3F7"; font.family: "Hanken Grotesk"; font.pixelSize: st.s * 14; font.weight: Font.DemiBold
-               MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: st.accountsOpen = true } }
+               MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: st.accountsOpen = true
+                   HoverTint {}
+               } }
     }
     Text {
         visible: !st.compactHost && st.message !== ""
@@ -347,8 +349,10 @@ Item {
                     Text { anchors.centerIn: parent; text: "✓"; color: "#0B0F14"; font.pixelSize: st.s * 13; font.weight: Font.Bold } }
                 Text { anchors { left: parent.left; right: parent.right; top: cov.bottom; margins: st.s * 8 } elide: Text.ElideRight
                        text: cell.modelData.name; color: st.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: st.s * 13 }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                    onClicked: { if (cell.modelData.local) { st.manager.selectPage("library") } else if (cell.modelData.store === "steam") st.installSteam(cell.modelData); else st.askInstall(cell.modelData) } }
+                MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                    onClicked: { if (cell.modelData.local) { st.manager.selectPage("library") } else if (cell.modelData.store === "steam") st.installSteam(cell.modelData); else st.askInstall(cell.modelData) }
+                    HoverTint {}
+                }
             }
         }
     }
@@ -362,6 +366,7 @@ Item {
     // ---- cuentas
     // Botón de la hoja de cuentas con el estilo del rediseño D (Ajustes → Tiendas y cuentas).
     component AccountButton: Button {
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
         id: ab
         property bool primary: false
         implicitHeight: 34

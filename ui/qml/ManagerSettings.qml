@@ -47,6 +47,7 @@ Item {
     // `changeRequested` y vuelve a seguir `value`, así un fallo al guardar no lo deja mintiendo.
     // Lista desplegable de Desktop: campo hundido y menú de cristal oscuro con la fila elegida en el acento.
     component SettingCombo: ComboBox {
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
         id: combo
         height: 34
         contentItem: Text { leftPadding: 12; rightPadding: 26; text: combo.displayText; elide: Text.ElideRight; color: Theme.color.ink
@@ -54,6 +55,7 @@ Item {
         background: Rectangle { radius: Theme.radius.sm; color: Theme.color.inset; border.color: combo.activeFocus || combo.popup.visible ? Theme.color.accent : Theme.color.glassBorder }
         indicator: LucideIcon { x: combo.width - width - 10; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; name: "chevron-down"; color: Theme.color.muted }
         delegate: ItemDelegate {
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
             id: option
             required property var modelData
             required property int index
@@ -81,6 +83,7 @@ Item {
         }
     }
     component SettingSwitch: Switch {
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
         id: sw
         property bool value: false
         signal changeRequested(bool enabled)
@@ -423,6 +426,7 @@ Item {
                     Row {
                         spacing: 10
                         Slider {
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
                             id: volume
                             anchors.verticalCenter: parent.verticalCenter
                             width: 180; height: 26

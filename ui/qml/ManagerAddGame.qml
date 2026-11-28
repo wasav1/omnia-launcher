@@ -319,7 +319,9 @@ FocusScope {
                     Text { anchors.verticalCenter: parent.verticalCenter; text: wz.allVisibleOn ? qsTr("Quitar todos") : qsTr("Marcar todos")
                         color: Theme.color.soft; font.family: Theme.font.family; font.pixelSize: Theme.font.size.small }
                 }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wz.setVisible(!wz.allVisibleOn) }
+                MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wz.setVisible(!wz.allVisibleOn)
+                    HoverTint {}
+                }
                 Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     color: Theme.color.muted; font.family: Theme.font.family; font.pixelSize: Theme.font.size.small
                     text: qsTr("%1 de %2 nuevos marcados").arg(wz.chosen.length).arg(wz.newCount) }

@@ -44,9 +44,15 @@ Rectangle {
             id: catalogDetailActions
             anchors { left: parent.left; bottom: parent.bottom; margins: details.manager.s * 30 }
             spacing: details.manager.s * 12
-            Rectangle { visible: !!details.manager.localMatch(details.manager.detailGame) || details.manager.packageOptions.length === 0; width: details.manager.s * 180; height: details.manager.s * 44; radius: height/2; color: details.manager.localMatch(details.manager.detailGame) ? details.manager.accent : details.manager.surface2; Text { anchors.centerIn: parent; width: parent.width - details.manager.s * 10; horizontalAlignment: Text.AlignHCenter; text: details.manager.localMatch(details.manager.detailGame) ? qsTranslate("OmniaManager", "Jugar") : qsTranslate("OmniaManager", "Sin paquete publicado"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 14; elide: Text.ElideRight } MouseArea { anchors.fill: parent; enabled: !!details.manager.localMatch(details.manager.detailGame); cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: details.manager.launch(details.manager.localMatch(details.manager.detailGame)) } }
-            Rectangle { visible: !details.manager.localMatch(details.manager.detailGame) && details.manager.packageOptions.length > 0; width: details.manager.s * 150; height: details.manager.s * 44; radius: height/2; color: details.manager.acceptLicense && details.api.installRoot ? details.manager.accent : details.manager.surface2; opacity: details.manager.acceptLicense && details.api.installRoot ? 1 : 0.55; Text { anchors.centerIn: parent; text: qsTranslate("OmniaManager", "Instalar"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 14; font.weight: Font.DemiBold } MouseArea { anchors.fill: parent; enabled: details.manager.acceptLicense && details.api.installRoot && !!details.manager.selectedPackage; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: details.manager.startPackageInstall() } }
-            Rectangle { width: details.manager.s * 110; height: details.manager.s * 44; radius: height/2; color: "#33434F5C"; Text { anchors.centerIn: parent; text: qsTranslate("OmniaManager", "Cerrar"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 14 } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.detailGame = null } }
+            Rectangle { visible: !!details.manager.localMatch(details.manager.detailGame) || details.manager.packageOptions.length === 0; width: details.manager.s * 180; height: details.manager.s * 44; radius: height/2; color: details.manager.localMatch(details.manager.detailGame) ? details.manager.accent : details.manager.surface2; Text { anchors.centerIn: parent; width: parent.width - details.manager.s * 10; horizontalAlignment: Text.AlignHCenter; text: details.manager.localMatch(details.manager.detailGame) ? qsTranslate("OmniaManager", "Jugar") : qsTranslate("OmniaManager", "Sin paquete publicado"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 14; elide: Text.ElideRight } MouseArea { hoverEnabled: true; anchors.fill: parent; enabled: !!details.manager.localMatch(details.manager.detailGame); cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: details.manager.launch(details.manager.localMatch(details.manager.detailGame))
+                HoverTint {}
+            } }
+            Rectangle { visible: !details.manager.localMatch(details.manager.detailGame) && details.manager.packageOptions.length > 0; width: details.manager.s * 150; height: details.manager.s * 44; radius: height/2; color: details.manager.acceptLicense && details.api.installRoot ? details.manager.accent : details.manager.surface2; opacity: details.manager.acceptLicense && details.api.installRoot ? 1 : 0.55; Text { anchors.centerIn: parent; text: qsTranslate("OmniaManager", "Instalar"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 14; font.weight: Font.DemiBold } MouseArea { hoverEnabled: true; anchors.fill: parent; enabled: details.manager.acceptLicense && details.api.installRoot && !!details.manager.selectedPackage; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: details.manager.startPackageInstall()
+                HoverTint {}
+            } }
+            Rectangle { width: details.manager.s * 110; height: details.manager.s * 44; radius: height/2; color: "#33434F5C"; Text { anchors.centerIn: parent; text: qsTranslate("OmniaManager", "Cerrar"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 14 } MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.detailGame = null
+                HoverTint {}
+            } }
         }
         Column {
             id: catalogPackageOptions
@@ -55,12 +61,18 @@ Rectangle {
             Text { visible: details.manager.packagesBusy; text: qsTranslate("OmniaManager", "Consultando paquetes…"); color: details.manager.muted; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 13 }
             Text { visible: !details.manager.packagesBusy && details.manager.packageOptions.length === 0; text: details.manager.packageMessage; color: details.manager.muted; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 12; wrapMode: Text.WordWrap }
             Row { visible: details.manager.packageOptions.length > 0; spacing: details.manager.s * 8
-                ComboBox { id: packageChoice; width: Math.min(details.manager.s * 640, Math.max(details.manager.s * 300, parent.parent.width - destButton.width - details.manager.s * 8)); height: details.manager.s * 36; model: details.manager.packageOptions.map(p => p.title + " · " + p.version); onActivated: details.manager.selectedPackage = details.manager.packageOptions[currentIndex] }
-                Rectangle { id: destButton; width: Math.max(details.manager.s * 160, destText.implicitWidth + details.manager.s * 28); height: details.manager.s * 36; radius: details.manager.s * 10; color: details.manager.surface2; Text { id: destText; anchors.centerIn: parent; text: details.api.installRoot ? qsTranslate("OmniaManager", "Destino predeterminado") : qsTranslate("OmniaManager", "Elegir destino"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 12 } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.chooseInstallFolder() } }
+                ComboBox {
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    id: packageChoice; width: Math.min(details.manager.s * 640, Math.max(details.manager.s * 300, parent.parent.width - destButton.width - details.manager.s * 8)); height: details.manager.s * 36; model: details.manager.packageOptions.map(p => p.title + " · " + p.version); onActivated: details.manager.selectedPackage = details.manager.packageOptions[currentIndex] }
+                Rectangle { id: destButton; width: Math.max(details.manager.s * 160, destText.implicitWidth + details.manager.s * 28); height: details.manager.s * 36; radius: details.manager.s * 10; color: details.manager.surface2; Text { id: destText; anchors.centerIn: parent; text: details.api.installRoot ? qsTranslate("OmniaManager", "Destino predeterminado") : qsTranslate("OmniaManager", "Elegir destino"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 12 } MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.chooseInstallFolder()
+                    HoverTint {}
+                } }
             }
             Text { visible: details.manager.selectedPackage !== null; width: parent.width; text: details.manager.selectedPackage ? qsTranslate("OmniaManager", "Fuente: ") + details.manager.selectedPackage.sourceName + " · " + qsTranslate("OmniaManager", "Licencia: ") + details.manager.selectedPackage.licenseName + " · " + (Number(details.manager.selectedPackage.sizeBytes) / 1073741824).toFixed(2) + " GiB" : ""; color: details.manager.muted; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 11; elide: Text.ElideRight }
             Row { visible: details.manager.selectedPackage !== null; spacing: details.manager.s * 8
-                Rectangle { width: details.manager.s * 20; height: width; radius: details.manager.s * 5; color: details.manager.acceptLicense ? details.manager.accent : "transparent"; border.color: details.manager.acceptLicense ? details.manager.accent : details.manager.muted; Text { anchors.centerIn: parent; text: details.manager.acceptLicense ? "✓" : ""; color: "white" } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.acceptLicense = !details.manager.acceptLicense } }
+                Rectangle { width: details.manager.s * 20; height: width; radius: details.manager.s * 5; color: details.manager.acceptLicense ? details.manager.accent : "transparent"; border.color: details.manager.acceptLicense ? details.manager.accent : details.manager.muted; Text { anchors.centerIn: parent; text: details.manager.acceptLicense ? "✓" : ""; color: "white" } MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.acceptLicense = !details.manager.acceptLicense
+                    HoverTint {}
+                } }
                 Text { width: parent.parent.width - details.manager.s * 28; text: qsTranslate("OmniaManager", "Acepto la licencia y la descarga desde la fuente indicada."); color: details.manager.muted; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 11; wrapMode: Text.WordWrap }
             }
             Text { visible: !!details.manager.packageMessage && !details.manager.packagesBusy && details.manager.packageOptions.length > 0; text: details.manager.packageMessage; color: "#E8B86D"; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 11 }
@@ -102,7 +114,9 @@ Rectangle {
             anchors { top: parent.top; right: parent.right; margins: details.manager.s * 16 }
             width: details.manager.s * 38; height: width; radius: width / 2; color: "#253642"
             Text { anchors.centerIn: parent; text: "×"; color: details.manager.ink; font.pixelSize: details.manager.s * 24 }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.storeDetailItem = null }
+            MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.storeDetailItem = null
+                HoverTint {}
+            }
         }
         Column {
             id: storeDetailHeading
@@ -138,12 +152,16 @@ Rectangle {
             Rectangle {
                 width: details.manager.s * 176; height: details.manager.s * 42; radius: height / 2; color: details.manager.accent
                 Text { anchors.centerIn: parent; text: details.manager.storeDetailItem && details.manager.storeDetailItem.store === "steam" ? qsTranslate("OmniaManager", "Instalar en Steam") : qsTranslate("OmniaManager", "Instalar"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 13; font.weight: Font.DemiBold }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.installStoreDetail() }
+                MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.installStoreDetail()
+                    HoverTint {}
+                }
             }
             Rectangle {
                 width: details.manager.s * 110; height: details.manager.s * 42; radius: height / 2; color: "#283844"
                 Text { anchors.centerIn: parent; text: qsTranslate("OmniaManager", "Cerrar"); color: details.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: details.manager.s * 13 }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.storeDetailItem = null }
+                MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.manager.storeDetailItem = null
+                    HoverTint {}
+                }
             }
         }
     }

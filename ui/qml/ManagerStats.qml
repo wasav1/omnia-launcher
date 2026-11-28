@@ -130,7 +130,9 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.l; font.family: "Hanken Grotesk"; font.pixelSize: st.s * 13; font.underline: st.allTime === modelData.a
                             color: st.allTime === modelData.a ? "#4DA3FF" : st.manager.muted
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: st.allTime = modelData.a }
+                            MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: st.allTime = modelData.a
+                                HoverTint {}
+                            }
                         }
                     }
                 }

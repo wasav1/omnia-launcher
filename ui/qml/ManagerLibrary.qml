@@ -384,8 +384,10 @@ Item {
                         LucideIcon { anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; name: playButton.offer ? "download" : "play"; color: playButton.offer ? Theme.color.accentInk : "white" }
                         Text { anchors.verticalCenter: parent.verticalCenter; color: playButton.offer ? Theme.color.accentInk : "white"; font.family: ml.font; font.pixelSize: Theme.font.size.title; font.weight: Font.DemiBold
                                text: playButton.offer ? qsTr("Instalar port") : (page.g && page.g.running ? qsTr("Jugando") : qsTr("Jugar")) } }
-                    MouseArea { anchors.fill: parent; enabled: playButton.offer || (!!page.g && !page.g.running); cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: playButton.offer ? manager.installPortFor(page.g) : manager.launch(page.g) }
+                    MouseArea { hoverEnabled: true; anchors.fill: parent; enabled: playButton.offer || (!!page.g && !page.g.running); cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: playButton.offer ? manager.installPortFor(page.g) : manager.launch(page.g)
+                        HoverTint {}
+                    }
                 }
                 Rectangle {
                     id: favButton
@@ -421,7 +423,9 @@ Item {
                         width: tbText.implicitWidth; height: 30
                         Text { id: tbText; text: tb.modelData.l; color: tb.on ? Theme.color.ink : Theme.color.muted; font.family: ml.font; font.pixelSize: Theme.font.size.bodyLarge; font.weight: tb.on ? Font.DemiBold : Font.Normal }
                         Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 2; radius: 1; color: Theme.color.accent; visible: tb.on }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ml.tab = tb.modelData.k }
+                        MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ml.tab = tb.modelData.k
+                            HoverTint {}
+                        }
                     }
                 }
             }
@@ -449,7 +453,9 @@ Item {
                             Rectangle { id: updBtn; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                                 width: 130; height: 38; radius: 10; color: page.g && page.g.running ? manager.surface2 : "#B8862F"
                                 Text { anchors.centerIn: parent; text: qsTr("Actualizar"); color: "white"; font.family: ml.font; font.pixelSize: 15; font.weight: Font.DemiBold }
-                                MouseArea { anchors.fill: parent; enabled: !!page.g && !page.g.running; cursorShape: Qt.PointingHandCursor; onClicked: manager.updateFor(page.g) } }
+                                MouseArea { hoverEnabled: true; anchors.fill: parent; enabled: !!page.g && !page.g.running; cursorShape: Qt.PointingHandCursor; onClicked: manager.updateFor(page.g)
+                                    HoverTint {}
+                                } }
                         }
                         Rectangle {      // juego de Ubisoft (Lutris) que lanza con el GUID: Ubisoft Connect puede quedarse en «Initializing»
                             visible: !!page.g && !!page.g.ubisoftFix
@@ -534,11 +540,13 @@ Item {
                                 required property var modelData
                                 width: sbText.implicitWidth + 40; height: 42; radius: 10; color: Theme.color.inset; border.color: Theme.color.glassBorder
                                 Text { id: sbText; anchors.centerIn: parent; text: sb.modelData.l; color: manager.ink; font.family: ml.font; font.pixelSize: 14 }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                     onClicked: {
                                         if (sb.modelData.k === "backup") api.savesBackup(page.g, function(st, b) { api.notify(st === 200 ? qsTr("Respaldo creado.") : ((b && b.error) || qsTr("No se pudo respaldar."))) })
                                         else api.savesOpen(page.g, function() { })
-                                    } }
+                                    }
+                                    HoverTint {}
+                                }
                             }
                         }
                     }
@@ -578,7 +586,9 @@ Item {
                             width: mbText.implicitWidth + 40; height: 42; radius: 10
                             color: modelData.danger ? "#50343A" : Theme.color.inset
                             Text { id: mbText; anchors.centerIn: parent; text: mb.modelData.l; color: manager.ink; font.family: ml.font; font.pixelSize: 14 }
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: manager.gameAction(mb.modelData.k, page.g) }
+                            MouseArea { hoverEnabled: true; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: manager.gameAction(mb.modelData.k, page.g)
+                                HoverTint {}
+                            }
                         }
                     }
                 }

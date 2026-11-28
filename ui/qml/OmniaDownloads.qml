@@ -171,7 +171,7 @@ Item {
                 Text { width: parent.width; elide: Text.ElideRight; color: card.bad ? "#E8B86D" : dl.host.ink2; font.family: dl.host.uiFont; font.pixelSize: dl.s * 18
                        text: dl.statusLabel(card.modelData.status) + "  ·  " + (card.bad ? (card.modelData.error || qsTr("No terminó.")) : (card.modelData.destination || "")) }
             }
-            MouseArea { anchors.fill: parent; onClicked: dl.selectRow(card.index); onDoubleClicked: { dl.selectRow(card.index); dl.primary() } }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: dl.selectRow(card.index); onDoubleClicked: { dl.selectRow(card.index); dl.primary() } }
         }
     }
     Text {
