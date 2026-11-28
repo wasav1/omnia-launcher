@@ -1,4 +1,4 @@
-"""Bienvenida de Big Mode «Trazo que abre la barra» (propuesta G)."""
+"""Bienvenida de Big Mode «Cometa en espiral» (K2): el cometa dibuja el logo, el brillo se apaga y el logo llega a la barra."""
 import os
 import shutil
 import subprocess
@@ -47,8 +47,22 @@ Window {
         intro.start()
         intro.tt = 0.1
         if (!intro.active) return fail("start() must show the intro")
-        intro.tt = 7.0
-        const logo = intro.children[intro.children.length - 1]
+        // el cometa empieza el trazo justo en su inicio y lo termina en su final; al terminar el brillo se apaga
+        const start = intro.pathAt(0), end = intro.pathAt(1)
+        let head = intro.cometAt(intro.draw0)
+        if (Math.hypot(head.x - start.x, head.y - start.y) > 1) return fail("the comet must reach the start of the stroke")
+        head = intro.cometAt(intro.draw1)
+        if (Math.hypot(head.x - end.x, head.y - end.y) > 1) return fail("the comet must finish at the end of the stroke")
+        const before = intro.cometAt(intro.draw0 - 0.01)
+        if (Math.hypot(before.x - start.x, before.y - start.y) > 3) return fail("the spiral must arrive smoothly: " + before)
+        intro.tt = 3.0
+        if (intro.glowK < 0.99) return fail("the stroke glows while it is drawn")
+        intro.tt = 4.3
+        if (intro.glowK > 0.001 || intro.drawK < 0.999) return fail("the glow must be gone once the logo is drawn")
+        intro.tt = 8.2
+        let logo = null
+        for (let i = 0; i < intro.children.length; i++) if (intro.children[i].objectName === "introLogo") logo = intro.children[i]
+        if (!logo) return fail("logo not found")
         if (Math.abs(logo.x - 48) > 0.5 || Math.abs(logo.y - 27) > 0.5 || Math.abs(logo.width - 44) > 0.5)
             return fail("the logo must land on the header logo: " + logo.x + "," + logo.y + " " + logo.width)
         intro.tt = intro.total + 0.05
