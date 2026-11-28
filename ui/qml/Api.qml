@@ -66,6 +66,8 @@ QtObject {
     property bool animatedBackground: true  // fondo de constelación de BigMode (Ajustes)
     property bool glassEffect: true         // efecto cristal del rediseño D (Ajustes → Apariencia)
     property var newsStores: ["omnia", "steam", "epic", "gog", "amazon"]   // tiendas con novedades (Ajustes → Novedades)
+    // modo juego de Omnia: perfil de energía mientras se juega ("" sin cambios) y GameMode de Feral
+    property var gameModeSettings: ({ enabled: true, profile: "performance", feral: true, feral_installed: false })
     property string currency: "USD"         // moneda de los precios (Ajustes → General); la del sistema si `currencyAuto`
     property bool currencyAuto: true
     property string currencySystem: "USD"
@@ -297,6 +299,7 @@ QtObject {
                 api.glassEffect = body.glass_effect !== false
                 if (Array.isArray(body.news_stores)) api.newsStores = body.news_stores
                 api.applyCurrency(body)
+                if (body.game_mode) api.gameModeSettings = body.game_mode
                 api.fpsLimit = Number(body.fps_limit) || 0
                 api.hudVisible = body.hud_visible !== false
                 api.updateCheck = body.update_check !== false
@@ -570,6 +573,13 @@ QtObject {
             if (done) done(status, body)
         }, {stores: stores})
     }
+    function setGameMode(changes, done) {
+        call("POST", "/settings/game-mode", function(status, body) {
+            if (status === 200 && body && body.game_mode) api.gameModeSettings = body.game_mode
+            if (done) done(status, body)
+        }, changes)
+    }
+    function gameProfileLabel(p) { return p === "power-saver" ? qsTr("Ahorro de energía") : p === "performance" ? qsTr("Rendimiento") : qsTr("Sin cambios") }
     function applyCurrency(body) {
         if (!body || !body.currency) return
         api.currencyAuto = body.currency_auto !== false

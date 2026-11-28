@@ -52,6 +52,16 @@ Item {
             out.push(a.mangohudInstalled || a.mangohud
                 ? { id: "mango", kind: "toggle", label: qsTr("Monitor de rendimiento en los juegos"), desc: qsTr("Muestra FPS, GPU, CPU, VRAM y RAM en una sola línea, con el estilo de Omnia."), on: a.mangohud }
                 : { id: "mangoinfo", kind: "info", label: qsTr("Monitor de rendimiento en los juegos"), desc: qsTr("Necesita MangoHud: instálalo desde el gestor de paquetes.") })
+            H(qsTr("Juegos"))
+            const gm = a.gameModeSettings || {}
+            out.push({ id: "gm", kind: "toggle", label: qsTr("Modo juego"), desc: qsTr("Pausa descargas y aplica el perfil de energía mientras juegas con un juego abierto desde Omnia."), on: gm.enabled !== false })
+            if (gm.enabled !== false) {
+                out.push({ id: "gmprofile", kind: "choice", label: qsTr("Perfil de energía al jugar"),
+                           desc: qsTr("«Ahorro de energía» baja la temperatura; «Rendimiento» da más FPS pero calienta más."), text: a.gameProfileLabel(gm.profile || "") })
+                out.push(gm.feral_installed
+                    ? { id: "gmferal", kind: "toggle", label: qsTr("GameMode (Feral)"), desc: qsTr("Optimiza la CPU mientras juegas, en los juegos que Omnia abre directamente."), on: gm.feral !== false }
+                    : { id: "gmferalinfo", kind: "info", label: qsTr("GameMode (Feral)"), desc: qsTr("No está instalado. Instala el paquete «gamemode» para usarlo.") })
+            }
             H(qsTr("Biblioteca"))
             out.push({ id:"store-root", kind:"action", label:qsTr("Carpeta de instalación"),
                        desc:a.installRoot || qsTr("Elige una carpeta existente para instalar juegos."), text:qsTr("Cambiar") })
@@ -203,7 +213,11 @@ Item {
     function cycle(r, dir) {
         const a = set.api
         if (r.id === "lang") a.setLanguage(a.language === "en" ? "es" : "en", function(st, b) { set.saved(st, b, qsTr("Idioma guardado.")) })
-        else if (r.id === "cur") {
+        else if (r.id === "gmprofile") {
+            const vals = ["", "power-saver", "performance"]
+            const i = Math.max(0, vals.indexOf((a.gameModeSettings || {}).profile || ""))
+            a.setGameMode({ profile: vals[(i + dir + vals.length) % vals.length] }, function(st, b) { set.saved(st, b, qsTr("Perfil guardado.")); if (st === 200) set.play("move") })
+        } else if (r.id === "cur") {
             // «Automática» y luego las monedas, las principales primero (COP, MXN, USD)
             const codes = [""].concat((a.currencies || []).map(function(c) { return c.code }))
             const i = a.currencyAuto ? 0 : Math.max(0, codes.indexOf(a.currency))
@@ -264,7 +278,9 @@ Item {
         case "mango": a.setMangohud(!r.on, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
         case "scan": a.call("POST", "/library/refresh", function(st) { a.refresh(); a.notify(st === 200 ? qsTr("Biblioteca actualizada.") : qsTr("No se pudo actualizar la biblioteca.")) }); set.play("confirm"); break
         case "snd": a.uiSounds = !r.on; a.setSounds({ enabled: !r.on }, function(st, b) { set.saved(st, b); set.play("toggle") }); break
-        case "pack": case "lang": case "cur": case "out": case "in": case "pfam": set.cycle(r, 1); break
+        case "gm": a.setGameMode({ enabled: !r.on }, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
+        case "gmferal": a.setGameMode({ feral: !r.on }, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
+        case "pack": case "lang": case "cur": case "gmprofile": case "out": case "in": case "pfam": set.cycle(r, 1); break
         case "sndtest": set.runSoundTest(); break
         case "myname": {
             let pending = a.displayName

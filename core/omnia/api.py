@@ -24,6 +24,7 @@ from . import (
     currency,
     executable_identity,
     fsbrowse,
+    gamemode,
     importer,
     launcher,
     library_metadata,
@@ -120,6 +121,7 @@ class Api:
             "/settings/glass": ("POST", True, self.settings_glass),
             "/settings/news": ("POST", True, self.settings_news),
             "/settings/currency": ("POST", True, self.settings_currency),
+            "/settings/game-mode": ("POST", True, self.settings_game_mode),
             "/settings/performance": ("POST", True, self.settings_performance),
             "/settings/power-profile": ("POST", True, self.settings_power_profile),
             "/system/power": ("GET", True, self.system_power),
@@ -469,6 +471,7 @@ class Api:
                 "glass_effect": cfg.get("glass_effect", True) is not False,
                 "news_stores": self._news_stores(cfg),
                 **self._currency_settings(cfg, language),
+                "game_mode": self._game_mode_settings(cfg),
                 **mangohud.options_from(self.store.dir),
                 "update_check": cfg.get("update_check", True) is not False,
                 "mangohud": cfg.get("mangohud_enabled", False) is True, "mangohud_installed": bool(shutil.which("mangohud")),
@@ -1599,6 +1602,37 @@ class Api:
     def refresh(self, q):
         return games_refresh.refresh(self.store, self.detectors)
 
+    def _gamemode_env(self):
+        gm = gamemode.settings(load_json(self.store.dir / "config.json", {}))
+        return {"OMNIA_GAMEMODE": "1"} if gm["enabled"] and gm["feral"] and shutil.which("gamemoderun") else {}
+
+    def _game_mode_settings(self, cfg) -> dict:
+        gm = gamemode.settings(cfg if isinstance(cfg, dict) else {})
+        return {"enabled": gm["enabled"], "profile": gm["profile"], "feral": gm["feral"], "feral_installed": bool(shutil.which("gamemoderun"))}
+
+    def settings_game_mode(self, q):
+        """Modo juego de Omnia: activo o no, perfil de energía mientras se juega ("" sin cambios, power-saver, performance)
+        y GameMode de Feral para lo que Omnia lanza directamente. Se aplica al momento, también con un juego abierto."""
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        changes = {}
+        for key in ("enabled", "feral"):
+            if key in body:
+                if not isinstance(body[key], bool):
+                    raise ApiError(400, key + " debe ser verdadero o falso.")
+                changes[key] = body[key]
+        if "profile" in body:
+            if body["profile"] not in gamemode.PROFILES:
+                raise ApiError(400, "profile debe ser «», «power-saver» o «performance».")
+            changes["profile"] = body["profile"]
+        if not changes:
+            raise ApiError(400, "indica enabled, profile o feral.")
+        cfg = load_json(self.store.dir / "config.json", {})
+        current = cfg.get("game_mode") if isinstance(cfg, dict) and isinstance(cfg.get("game_mode"), dict) else {}
+        cfg = self._update_config(game_mode={**current, **changes})
+        if self.gamemode is not None:
+            self.gamemode.configure(cfg)
+        return {"ok": True, "game_mode": self._game_mode_settings(cfg)}
+
     def _mangohud_env(self):
         cfg = load_json(self.store.dir / "config.json", {})
         if not cfg.get("mangohud_enabled", False):
@@ -1648,7 +1682,7 @@ class Api:
         with self.store.lock:
             self.store.state.get("last_exit", {}).pop(g["id"], None)             # un aviso de cierre del intento anterior ya no vale
         if g.get("auto") not in {"steam", "lutris", "heroic"} and g.get("src") not in {"Steam", "Lutris", "Heroic"}:
-            env = self._mangohud_env()
+            env = {**self._mangohud_env(), **self._gamemode_env()}
             proc = self.launch_fn(p, g["id"], env=env) if env else self.launch_fn(p, g["id"])
         else:
             proc = self.launch_fn(p, g["id"])

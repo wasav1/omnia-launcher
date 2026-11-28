@@ -28,10 +28,13 @@ Item {
         value: lib.Window.window
         when: windowIntegration.status === Loader.Ready
     }
+    // Con mando, el ratón «duerme»: el puntero se oculta y no hace hover ni clic (ver mouseShield) hasta que se mueva;
+    // dos segundos después de dejar de moverlo, o al pulsar un botón del mando, vuelve a dormirse.
+    readonly property bool pointerAsleep: (lib.padOn || lib.api.padSeq < 0) && !mouseIdle.running
     Binding {
         target: windowIntegration.item
         property: "pointerHidden"
-        value: (lib.padOn || lib.api.padSeq < 0) && !mouseIdle.running
+        value: lib.pointerAsleep
         when: windowIntegration.status === Loader.Ready
     }
     Connections {
@@ -568,6 +571,8 @@ Item {
     Connections {
         target: api
         function onPadKey(k) {
+            mouseIdle.stop()                              // al usar el mando, el ratón vuelve a dormirse
+
             if (intro.active) { intro.skip(); return }
             if (suiteNotice.pad(k)) return
             // Start abre y cierra el Menú rápido en todo Big Mode (el botón Guía queda libre para el sistema).
@@ -1181,4 +1186,25 @@ Item {
     property bool padSoundsArmed: false
     Timer { interval: 4000; running: true; onTriggered: lib.padSoundsArmed = true }
     Connections { target: lib.api; function onPadOnChanged() { if (lib.padSoundsArmed && !intro.active) sfx.play(lib.api.padOn ? "pad-on" : "pad-off") } }
+
+    // Capa sobre todo Big Mode mientras el ratón duerme: recibe el hover (así nada queda resaltado bajo el puntero oculto)
+    // y despierta el ratón al moverlo, sin dejar pasar ese primer movimiento ni clic.
+    MouseArea {
+        id: mouseShield
+        anchors.fill: parent
+        z: 100000
+        enabled: lib.pointerAsleep
+        hoverEnabled: true
+        acceptedButtons: Qt.AllButtons
+        cursorShape: Qt.BlankCursor
+        property point last: Qt.point(-1, -1)
+        function wake(x, y) {
+            if (last.x < 0) { last = Qt.point(x, y); return }                    // primera posición conocida: solo se anota
+            if (Math.abs(x - last.x) + Math.abs(y - last.y) >= 3) mouseIdle.restart()   // un temblor del sensor no despierta
+        }
+        onEnabledChanged: last = Qt.point(-1, -1)
+        onPositionChanged: function(mouse) { wake(mouse.x, mouse.y) }
+        onPressed: function(mouse) { mouseIdle.restart() }
+        onWheel: function(wheel) { mouseIdle.restart(); wheel.accepted = false }
+    }
 }

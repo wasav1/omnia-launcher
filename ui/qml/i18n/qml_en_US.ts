@@ -232,7 +232,7 @@
 <context>
     <name>Api</name>
     <message>
-        <location filename="../Api.qml" line="+426"/>
+        <location filename="../Api.qml" line="+429"/>
         <source>Lanzando %1…</source>
         <translation>Launching %1…</translation>
     </message>
@@ -244,21 +244,23 @@
     </message>
     <message>
         <location line="+106"/>
+        <location line="+21"/>
         <source>Ahorro de energía</source>
         <translation>Power saver</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-21"/>
         <source>Equilibrado</source>
         <translation>Balanced</translation>
     </message>
     <message>
         <location line="+0"/>
+        <location line="+21"/>
         <source>Rendimiento</source>
         <translation>Performance</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-19"/>
         <source>%1 FPS</source>
         <translation>%1 FPS</translation>
     </message>
@@ -268,12 +270,17 @@
         <translation>No limit</translation>
     </message>
     <message>
-        <location line="+109"/>
+        <location line="+19"/>
+        <source>Sin cambios</source>
+        <translation>No change</translation>
+    </message>
+    <message>
+        <location line="+97"/>
         <source>No se pudo ejecutar la acción</source>
         <translation>Could not perform the action</translation>
     </message>
     <message>
-        <location line="-154"/>
+        <location line="-161"/>
         <source>%1 · ID %2</source>
         <translation>%1 · ID %2</translation>
     </message>
@@ -345,7 +352,7 @@
         <translation>No package published</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+53"/>
         <source>Destino</source>
         <translation>Destination</translation>
     </message>
@@ -355,7 +362,7 @@
         <translation>Choose destination</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+17"/>
         <source>Acepto la licencia y la descarga desde la fuente indicada.</source>
         <translation>I accept the license and the download from the listed source.</translation>
     </message>
@@ -383,7 +390,7 @@
         <translation>%1 games</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Año · recientes</source>
         <translation>Year · newest</translation>
     </message>
@@ -423,7 +430,7 @@
         <translation>Cancel linking</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+64"/>
         <source>Nada coincide. Pulsa Enter para buscar en línea.</source>
         <translation>Nothing matches. Press Enter to search online.</translation>
     </message>
@@ -738,7 +745,7 @@
         <translation>View slots (%1)</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+19"/>
         <source>Partida</source>
         <translation>Save</translation>
     </message>
@@ -1103,7 +1110,7 @@
         <translation>Check all</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>%1 de %2 nuevos marcados</source>
         <translation>%1 of %2 new checked</translation>
     </message>
@@ -1203,7 +1210,7 @@
         <translation>Add %1</translation>
     </message>
     <message>
-        <location line="-322"/>
+        <location line="-324"/>
         <source>Todos los archivos (*)</source>
         <translation>All files (*)</translation>
     </message>
@@ -1223,7 +1230,7 @@
         <translation>Preview and import ports and emulators</translation>
     </message>
     <message>
-        <location line="+234"/>
+        <location line="+236"/>
         <source>Atrás</source>
         <translation>Back</translation>
     </message>
@@ -1316,7 +1323,7 @@
         <translation>Dismiss %1 failed downloads</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+56"/>
         <source>No terminó.</source>
         <translation>It did not finish.</translation>
     </message>
@@ -1382,12 +1389,12 @@
         <translation>You haven’t installed a port from the Omnia catalog yet. Find one in Explore.</translation>
     </message>
     <message>
-        <location line="-152"/>
+        <location line="-154"/>
         <source>Cola de descargas e instalaciones</source>
         <translation>Download and installation queue</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+50"/>
         <source>Abrir tienda</source>
         <translation>Open store</translation>
     </message>
@@ -1523,7 +1530,7 @@
         <translation>No news for this store.</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+69"/>
         <source>Seguir jugando</source>
         <translation>Continue playing</translation>
     </message>
@@ -1554,7 +1561,7 @@
         <translation>Downloads</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+18"/>
         <source>En cola</source>
         <translation>Queued</translation>
     </message>
@@ -1602,17 +1609,18 @@
         <translation>Games</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Jugados recientemente</source>
         <translation>Recently played</translation>
     </message>
     <message>
-        <location line="+114"/>
+        <location line="+115"/>
         <source>Todos</source>
         <translation>All</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-114"/>
+        <location line="+114"/>
         <source>Favoritos</source>
         <translation>Favorites</translation>
     </message>
@@ -1677,7 +1685,7 @@
         <translation>Play</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+20"/>
         <source>Última sesión</source>
         <translation>Last session</translation>
     </message>
@@ -1692,7 +1700,7 @@
         <translation>Remove from favorites</translation>
     </message>
     <message>
-        <location line="-252"/>
+        <location line="-254"/>
         <source>Instalados</source>
         <translation>Installed</translation>
     </message>
@@ -1712,7 +1720,7 @@
         <translation>Close details</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+43"/>
         <source>Añadir a favoritos</source>
         <translation>Add to favorites</translation>
     </message>
@@ -1732,7 +1740,7 @@
         <translation>Manage</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+34"/>
         <source>Actualización disponible: %1 → %2. Se conservan tus partidas y los datos del juego.</source>
         <translation>Update available: %1 → %2. Your saves and game data are kept.</translation>
     </message>
@@ -1742,7 +1750,7 @@
         <translation>Update</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>Este juego lanza Ubisoft Connect con un identificador que a veces lo deja en «Initializing». Omnia encontró su número de producto (%1): usa Administrar → Corregir lanzamiento de Ubisoft.</source>
         <translation>This game starts Ubisoft Connect with an identifier that sometimes leaves it stuck on “Initializing”. Omnia found its product number (%1): use Manage → Fix Ubisoft launch.</translation>
     </message>
@@ -1827,7 +1835,7 @@
         <translation>Could not create the backup.</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+19"/>
         <source>No se pudo abrir la carpeta.</source>
         <translation>Could not open the folder.</translation>
     </message>
@@ -1955,7 +1963,7 @@
         <translation>Could not save the setting.</translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+98"/>
         <source>Ajustes</source>
         <translation>Settings</translation>
     </message>
@@ -2110,7 +2118,42 @@
         <translation>Applies to games running with MangoHud (Steam and Lutris games too). In game, Left Shift + F1 turns it off and on.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
+        <source>Modo juego</source>
+        <translation>Game mode</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Mientras juegas con un juego abierto desde Omnia: pausa las descargas en segundo plano y aplica el perfil de energía de abajo. Al cerrar el juego, todo vuelve como estaba.</source>
+        <translation>While you play a game opened from Omnia: pauses background downloads and applies the power profile below. When you close the game, everything goes back to how it was.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Perfil de energía al jugar</source>
+        <translation>Power profile while playing</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>«Ahorro de energía» baja la temperatura y el ruido del equipo; «Rendimiento» da más FPS pero calienta más.</source>
+        <translation>“Power saver” lowers the computer’s temperature and noise; “Performance” gives more FPS but runs hotter.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>GameMode (Feral)</source>
+        <translation>GameMode (Feral)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Optimiza la CPU y la prioridad del juego mientras está abierto. Se usa en los juegos que Omnia abre directamente (ports, ROMs, ejecutables); Steam, Lutris y Heroic tienen su propio ajuste.</source>
+        <translation>Optimizes the CPU and the game’s priority while it’s open. Used for games Omnia opens directly (ports, ROMs, executables); Steam, Lutris and Heroic have their own setting.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No está instalado. Instala el paquete «gamemode» para usarlo.</source>
+        <translation>Not installed. Install the “gamemode” package to use it.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Perfil de energía</source>
         <translation>Power profile</translation>
     </message>
@@ -2220,7 +2263,7 @@
         <translation>Sounds are off.</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+32"/>
         <source>Paquete de sonidos</source>
         <translation>Sound pack</translation>
     </message>
@@ -2368,7 +2411,7 @@
         <translation>All time</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+16"/>
         <source>Todavía no hay partidas en este periodo. Juega algo y vuelve.</source>
         <translation>No sessions in this period yet. Play a game and come back.</translation>
     </message>
@@ -2421,7 +2464,7 @@
         <translation>There is no news right now.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Ver ficha</source>
         <translation>View details</translation>
     </message>
@@ -2481,12 +2524,12 @@
     <message>
         <location line="-145"/>
         <source>No se pudo instalar el lanzador.</source>
-        <translation>Couldn't install the launcher.</translation>
+        <translation>Couldn&apos;t install the launcher.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>No se pudo abrir el lanzador.</source>
-        <translation>Couldn't open the launcher.</translation>
+        <translation>Couldn&apos;t open the launcher.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2565,12 +2608,12 @@
     </message>
     <message>
         <location line="+2"/>
-        <location line="+138"/>
+        <location line="+147"/>
         <source>Conectar</source>
         <translation>Connect</translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-98"/>
         <source>Cargando tus bibliotecas…</source>
         <translation>Loading your libraries…</translation>
     </message>
@@ -2580,7 +2623,7 @@
         <translation>No games from this store yet. Connect your account in Accounts.</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+30"/>
         <source>Cuentas de tiendas</source>
         <translation>Store accounts</translation>
     </message>
@@ -2606,7 +2649,7 @@
     </message>
     <message>
         <location line="+6"/>
-        <location line="+35"/>
+        <location line="+37"/>
         <source>Conectando…</source>
         <translation>Connecting…</translation>
     </message>
@@ -2619,6 +2662,11 @@
         <location line="+1"/>
         <source>Usar mi navegador</source>
         <translation>Use my browser</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Ventana de Omnia</source>
+        <translation>Omnia window</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2770,12 +2818,12 @@
     <message>
         <location line="+48"/>
         <location line="+158"/>
-        <location line="+257"/>
+        <location line="+262"/>
         <source>Guardando…</source>
         <translation>Saving…</translation>
     </message>
     <message>
-        <location line="-411"/>
+        <location line="-416"/>
         <source>No se pudo guardar el arte.</source>
         <translation>Could not save the artwork.</translation>
     </message>
@@ -2801,12 +2849,12 @@
     </message>
     <message>
         <location line="+13"/>
-        <location line="+257"/>
+        <location line="+262"/>
         <source>Guardar</source>
         <translation>Save</translation>
     </message>
     <message>
-        <location line="-236"/>
+        <location line="-241"/>
         <source>Así se verá tu biblioteca</source>
         <translation>This is how your library will look</translation>
     </message>
@@ -2821,12 +2869,12 @@
         <translation>Search artwork</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Nombre del juego</source>
         <translation>Game name</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+74"/>
         <source>Buscando coincidencias…</source>
         <translation>Searching for matches…</translation>
     </message>
@@ -2871,7 +2919,7 @@
         <translation>Original</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Cargando opciones…</source>
         <translation>Loading options…</translation>
     </message>
@@ -2949,7 +2997,7 @@
 <context>
     <name>OmniaBigSettings</name>
     <message>
-        <location filename="../OmniaBigSettings.qml" line="+343"/>
+        <location filename="../OmniaBigSettings.qml" line="+361"/>
         <location line="+183"/>
         <source>Volver</source>
         <translation>Back</translation>
@@ -2960,7 +3008,7 @@
         <translation>Settings</translation>
     </message>
     <message>
-        <location line="-306"/>
+        <location line="-324"/>
         <source>Aplicación</source>
         <translation>Application</translation>
     </message>
@@ -2975,7 +3023,7 @@
         <translation>Omnia will display text in the selected language.</translation>
     </message>
     <message>
-        <location line="+477"/>
+        <location line="+495"/>
         <source>Mover y ajustar</source>
         <translation>Move and adjust</translation>
     </message>
@@ -2990,17 +3038,17 @@
         <translation>Change category</translation>
     </message>
     <message>
-        <location line="-479"/>
+        <location line="-497"/>
         <source>Español</source>
         <translation>Spanish</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+169"/>
         <source>Idioma guardado.</source>
         <translation>Language saved.</translation>
     </message>
     <message>
-        <location line="-149"/>
+        <location line="-150"/>
         <source>Biblioteca</source>
         <translation>Library</translation>
     </message>
@@ -3020,7 +3068,7 @@
         <translation>Scan for games</translation>
     </message>
     <message>
-        <location line="+205"/>
+        <location line="+211"/>
         <source>Biblioteca actualizada.</source>
         <translation>Library updated.</translation>
     </message>
@@ -3030,7 +3078,7 @@
         <translation>Could not update the library.</translation>
     </message>
     <message>
-        <location line="-234"/>
+        <location line="-250"/>
         <source>General</source>
         <translation>General</translation>
     </message>
@@ -3056,12 +3104,12 @@
     </message>
     <message>
         <location line="+0"/>
-        <location line="+90"/>
+        <location line="+100"/>
         <source>Cuentas de tiendas</source>
         <translation>Store accounts</translation>
     </message>
     <message>
-        <location line="-89"/>
+        <location line="-99"/>
         <source>Automático</source>
         <translation>Automatic</translation>
     </message>
@@ -3127,7 +3175,48 @@
         <translation>Requires MangoHud. Install it from your package manager.</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>Juegos</source>
+        <translation>Games</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Modo juego</source>
+        <translation>Game mode</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pausa descargas y aplica el perfil de energía mientras juegas con un juego abierto desde Omnia.</source>
+        <translation>Pauses downloads and applies the power profile while you play a game opened from Omnia.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Perfil de energía al jugar</source>
+        <translation>Power profile while playing</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>«Ahorro de energía» baja la temperatura; «Rendimiento» da más FPS pero calienta más.</source>
+        <translation>“Power saver” lowers the temperature; “Performance” gives more FPS but runs hotter.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+1"/>
+        <source>GameMode (Feral)</source>
+        <translation>GameMode (Feral)</translation>
+    </message>
+    <message>
+        <location line="-1"/>
+        <source>Optimiza la CPU mientras juegas, en los juegos que Omnia abre directamente.</source>
+        <translation>Optimizes the CPU while you play, in games Omnia opens directly.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No está instalado. Instala el paquete «gamemode» para usarlo.</source>
+        <translation>Not installed. Install the “gamemode” package to use it.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Carpeta de instalación</source>
         <translation>Installation folder</translation>
     </message>
@@ -3326,12 +3415,12 @@
     </message>
     <message>
         <location line="+0"/>
-        <location line="+49"/>
+        <location line="+50"/>
         <source>Abrir</source>
         <translation>Open</translation>
     </message>
     <message>
-        <location line="-48"/>
+        <location line="-49"/>
         <source>Probar la vibración</source>
         <translation>Test vibration</translation>
     </message>
@@ -3492,6 +3581,11 @@
     </message>
     <message>
         <location line="+4"/>
+        <source>Ventana de Omnia</source>
+        <translation>Omnia window</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>En el navegador</source>
         <translation>In browser</translation>
     </message>
@@ -3516,12 +3610,12 @@
         <translation>Connect</translation>
     </message>
     <message>
-        <location line="-5"/>
+        <location line="-6"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+14"/>
         <source>Instalar</source>
         <translation>Install</translation>
     </message>
@@ -3536,7 +3630,12 @@
         <translation>Update</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+61"/>
+        <source>Perfil guardado.</source>
+        <translation>Profile saved.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Moneda guardada.</source>
         <translation>Currency saved.</translation>
     </message>
@@ -3551,12 +3650,12 @@
         <translation>Sound pack changed.</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+34"/>
         <source>Todavía no hay una dirección de retorno válida en el portapapeles.</source>
         <translation>There is no valid return URL on the clipboard yet.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+21"/>
         <source>Nombre guardado.</source>
         <translation>Name saved.</translation>
     </message>
@@ -4393,7 +4492,7 @@
 <context>
     <name>OmniaIntro</name>
     <message>
-        <location filename="../OmniaIntro.qml" line="+158"/>
+        <location filename="../OmniaIntro.qml" line="+222"/>
         <source>Bienvenido de nuevo, %1</source>
         <translation>Welcome back, %1</translation>
     </message>
@@ -4432,12 +4531,12 @@
 <context>
     <name>OmniaLibrary</name>
     <message>
-        <location filename="../OmniaLibrary.qml" line="+870"/>
+        <location filename="../OmniaLibrary.qml" line="+875"/>
         <source>Desplazar ficha · Cambiar acción</source>
         <translation>Scroll details · Change action</translation>
     </message>
     <message>
-        <location line="-430"/>
+        <location line="-432"/>
         <source>Nintendo 64</source>
         <translation>Nintendo 64</translation>
     </message>
@@ -4548,7 +4647,7 @@
         <translation>Search games…</translation>
     </message>
     <message>
-        <location filename="../OmniaLibrary.qml" line="+975"/>
+        <location filename="../OmniaLibrary.qml" line="+977"/>
         <source>Cerrar Big Mode</source>
         <translation>Close Big Mode</translation>
     </message>
@@ -4661,7 +4760,7 @@
         <translation>Retry</translation>
     </message>
     <message>
-        <location line="-943"/>
+        <location line="-945"/>
         <source>Carpeta de instalación guardada.</source>
         <translation>Installation folder saved.</translation>
     </message>
@@ -4681,7 +4780,7 @@
         <translation>Installed: %1</translation>
     </message>
     <message>
-        <location line="+608"/>
+        <location line="+610"/>
         <source>Descargas en la barra</source>
         <translation>Downloads in the top bar</translation>
     </message>
@@ -4796,8 +4895,8 @@
         <translation>Search</translation>
     </message>
     <message>
-        <location line="-710"/>
-        <location line="+711"/>
+        <location line="-712"/>
+        <location line="+713"/>
         <source>Descargas</source>
         <translation>Downloads</translation>
     </message>
@@ -4822,19 +4921,19 @@
         <translation>You&apos;ll return to the desktop. Do you want to close Big Mode?</translation>
     </message>
     <message>
-        <location line="-838"/>
+        <location line="-840"/>
         <source>Desinstalar juego</source>
         <translation>Uninstall game</translation>
     </message>
     <message>
         <location line="-1"/>
         <location line="+11"/>
-        <location line="+833"/>
+        <location line="+835"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-847"/>
+        <location line="-849"/>
         <source>Desinstalar %1</source>
         <translation>Uninstall %1</translation>
     </message>
@@ -4867,7 +4966,7 @@
         <translation>Could not load the catalog.</translation>
     </message>
     <message>
-        <location line="+238"/>
+        <location line="+242"/>
         <source>Sin conexión: los paquetes en caché no se pueden instalar.</source>
         <translation>Offline: cached packages cannot be installed.</translation>
     </message>
@@ -4927,13 +5026,13 @@
         <translation>Folder removed; files remain on disk.</translation>
     </message>
     <message>
-        <location line="-222"/>
-        <location line="+223"/>
+        <location line="-226"/>
+        <location line="+227"/>
         <source>No se pudo actualizar la biblioteca.</source>
         <translation>Could not update the library.</translation>
     </message>
     <message>
-        <location line="-145"/>
+        <location line="-149"/>
         <source>Listo: %1 ahora lanza con el número de producto %2 de Ubisoft. La configuración anterior quedó en una copia .omnia.bak.</source>
         <translation>Done: %1 now launches with Ubisoft product number %2. The previous configuration was saved as a .omnia.bak copy.</translation>
     </message>
@@ -4943,7 +5042,7 @@
         <translation>Could not fix the launch.</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+161"/>
         <source>No se pudo analizar la carpeta.</source>
         <translation>Could not scan the folder.</translation>
     </message>
@@ -5019,7 +5118,7 @@
         <translation>Play</translation>
     </message>
     <message>
-        <location filename="../OmniaManager.qml" line="-354"/>
+        <location filename="../OmniaManager.qml" line="-358"/>
         <source>No se pudo actualizar el juego.</source>
         <translation>Could not update the game.</translation>
     </message>
@@ -5034,7 +5133,7 @@
         <translation>Choose the default folder for game installations</translation>
     </message>
     <message>
-        <location filename="../ManagerCatalogDetails.qml" line="+12"/>
+        <location filename="../ManagerCatalogDetails.qml" line="+20"/>
         <source>Destino predeterminado</source>
         <translation>Default destination</translation>
     </message>
@@ -5054,34 +5153,34 @@
         <translation>ROMs and console games</translation>
     </message>
     <message>
-        <location filename="../ManagerCatalogDetails.qml" line="-12"/>
+        <location filename="../ManagerCatalogDetails.qml" line="-20"/>
         <source>Sin paquete publicado</source>
         <translation>No package published</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+92"/>
+        <location line="+3"/>
+        <location line="+104"/>
         <source>Instalar</source>
         <translation>Install</translation>
     </message>
     <message>
-        <location line="-91"/>
-        <location line="+96"/>
+        <location line="-101"/>
+        <location line="+108"/>
         <source>Cerrar</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location line="-90"/>
+        <location line="-100"/>
         <source>Consultando paquetes…</source>
         <translation>Loading packages…</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Elegir destino</source>
         <translation>Choose destination</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Fuente: </source>
         <translation>Source: </translation>
     </message>
@@ -5091,7 +5190,7 @@
         <translation>License: </translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Acepto la licencia y la descarga desde la fuente indicada.</source>
         <translation>I accept the license and download from the listed source.</translation>
     </message>
@@ -5116,12 +5215,12 @@
         <translation>Could not remove the game from Omnia.</translation>
     </message>
     <message>
-        <location filename="../ManagerRomScanner.qml" line="+21"/>
+        <location filename="../ManagerRomScanner.qml" line="+27"/>
         <source>Añadir</source>
         <translation>Add</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>No hay candidatos pendientes.</source>
         <translation>No pending candidates.</translation>
     </message>
@@ -5172,12 +5271,12 @@
     </message>
     <message>
         <location line="+12"/>
-        <location line="+249"/>
+        <location line="+253"/>
         <source>Omnia · ports</source>
         <translation>Omnia · ports</translation>
     </message>
     <message>
-        <location line="-246"/>
+        <location line="-250"/>
         <source>En biblioteca</source>
         <translation>In library</translation>
     </message>
@@ -5187,7 +5286,7 @@
         <translation>Available to install</translation>
     </message>
     <message>
-        <location line="+293"/>
+        <location line="+297"/>
         <source>Actualizado: %1</source>
         <translation>Updated: %1</translation>
     </message>
@@ -5212,7 +5311,7 @@
         <translation>Standalone Omnia · your library stays on this computer</translation>
     </message>
     <message>
-        <location filename="../ManagerCatalogDetails.qml" line="+76"/>
+        <location filename="../ManagerCatalogDetails.qml" line="+78"/>
         <source>Instalar en Steam</source>
         <translation>Install in Steam</translation>
     </message>
@@ -5239,12 +5338,12 @@ The SHA-256 is verified and the update is applied to the current folder. Your sa
         <translation>Could not start the update.</translation>
     </message>
     <message>
-        <location filename="../ManagerRomScanner.qml" line="-3"/>
+        <location filename="../ManagerRomScanner.qml" line="-5"/>
         <source>Sin emulador: se elige al jugar</source>
         <translation>No emulator selected. Choose one when you play.</translation>
     </message>
     <message>
-        <location filename="../OmniaManager.qml" line="-414"/>
+        <location filename="../OmniaManager.qml" line="-418"/>
         <source>Ver opciones de instalación</source>
         <translation>View installation options</translation>
     </message>
@@ -6406,7 +6505,7 @@ The SHA-256 is verified and the update is applied to the current folder. Your sa
 <context>
     <name>TransferStrip</name>
     <message>
-        <location filename="../TransferStrip.qml" line="+15"/>
+        <location filename="../TransferStrip.qml" line="+16"/>
         <source>En cola</source>
         <translation>Queued</translation>
     </message>

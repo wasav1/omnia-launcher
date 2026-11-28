@@ -331,6 +331,35 @@ Item {
                         onActivated: index => settings.api.setPerformance({ fps_limit: settings.api.fpsLimits[index] }, settings.saved)
                     }
                 }
+                // modo juego de Omnia: se aplica a todos los juegos que Omnia lanza y se deshace al cerrarlos
+                SettingRow {
+                    visible: settings.section === "games"
+                    title: qsTr("Modo juego")
+                    description: qsTr("Mientras juegas con un juego abierto desde Omnia: pausa las descargas en segundo plano y aplica el perfil de energía de abajo. Al cerrar el juego, todo vuelve como estaba.")
+                    SettingSwitch { value: settings.api.gameModeSettings.enabled !== false; onChangeRequested: v => settings.api.setGameMode({ enabled: v }, settings.saved) }
+                }
+                SettingRow {
+                    visible: settings.section === "games" && settings.api.gameModeSettings.enabled !== false
+                    title: qsTr("Perfil de energía al jugar")
+                    description: qsTr("«Ahorro de energía» baja la temperatura y el ruido del equipo; «Rendimiento» da más FPS pero calienta más.")
+                    SettingCombo {
+                        id: playProfileBox
+                        readonly property var values: ["", "power-saver", "performance"]
+                        width: 200
+                        model: values.map(v => settings.api.gameProfileLabel(v))
+                        currentIndex: Math.max(0, values.indexOf(settings.api.gameModeSettings.profile || ""))
+                        onActivated: index => settings.api.setGameMode({ profile: playProfileBox.values[index] }, settings.saved)
+                    }
+                }
+                SettingRow {
+                    visible: settings.section === "games" && settings.api.gameModeSettings.enabled !== false
+                    title: qsTr("GameMode (Feral)")
+                    description: settings.api.gameModeSettings.feral_installed
+                        ? qsTr("Optimiza la CPU y la prioridad del juego mientras está abierto. Se usa en los juegos que Omnia abre directamente (ports, ROMs, ejecutables); Steam, Lutris y Heroic tienen su propio ajuste.")
+                        : qsTr("No está instalado. Instala el paquete «gamemode» para usarlo.")
+                    SettingSwitch { enabled: settings.api.gameModeSettings.feral_installed === true; value: settings.api.gameModeSettings.feral !== false && settings.api.gameModeSettings.feral_installed === true
+                                    onChangeRequested: v => settings.api.setGameMode({ feral: v }, settings.saved) }
+                }
                 SettingRow {
                     visible: settings.section === "games"
                     title: qsTr("Perfil de energía")

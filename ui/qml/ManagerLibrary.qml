@@ -25,9 +25,9 @@ Item {
     onCompactChanged: installedOpen = false
     signal chooseInstallFolder()
     property alias catalog: catalog
-    property string chosenCollection: ""        // "" (automática) | all | fav | recent
-    readonly property string collection: chosenCollection ||
-        (search.trim() ? "all" : (libraryGames.some(g => g.fav) ? "fav" : "all"))
+    property string chosenCollection: ""        // "" (Todos) | all | fav | recent
+    // Empieza en «Todos», con los favoritos primero (en su propio grupo) y después el resto por plataforma.
+    readonly property string collection: chosenCollection || "all"
     readonly property var libraryGames: api?.games || []
     readonly property var visibleLibrary: libraryGames.filter(g => !g.hidden || manager.showHiddenGames)
     readonly property var gameById: new Map(libraryGames.map(g => [g.id, g]))
@@ -63,10 +63,12 @@ Item {
         })
         if (collection === "recent") list.sort(function(a, b) { return lastOf(b) - lastOf(a) })
         else list.sort(function(a, b) {
-            const p = platName(a).localeCompare(platName(b)); if (p) return p
+            if (collection === "all" && !!a.fav !== !!b.fav) return a.fav ? -1 : 1
+            if (!(collection === "all" && a.fav)) { const p = platName(a).localeCompare(platName(b)); if (p) return p }
             return norm(a.name).localeCompare(norm(b.name))
         })
-        return list.map(function(g) { return { game: g, plat: collection === "recent" ? qsTr("Jugados recientemente") : platName(g) } })
+        return list.map(function(g) { return { game: g, plat: collection === "recent" ? qsTr("Jugados recientemente")
+                                                          : collection === "all" && g.fav ? qsTr("Favoritos") : platName(g) } })
     }
     readonly property var current: gameById.get(selId) || null
     onVisibleGamesChanged: {
