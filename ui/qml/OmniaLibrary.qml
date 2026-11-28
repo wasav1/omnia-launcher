@@ -30,7 +30,8 @@ Item {
     }
     // Con mando, el ratón «duerme»: el puntero se oculta y no hace hover ni clic (ver mouseShield) hasta que se mueva;
     // dos segundos después de dejar de moverlo, o al pulsar un botón del mando, vuelve a dormirse.
-    readonly property bool pointerAsleep: (lib.padOn || lib.api.padSeq < 0) && !mouseIdle.running
+    // Solo con un mando conectado: sin mando el puntero se ve siempre (padSeq < 0 solo indica que aún no llegan eventos).
+    readonly property bool pointerAsleep: lib.padOn && !mouseIdle.running
     Binding {
         target: windowIntegration.item
         property: "pointerHidden"
@@ -40,7 +41,7 @@ Item {
     Connections {
         target: windowIntegration.item
         function onMouseUsed() {
-            if (lib.padOn || lib.api.padSeq < 0) mouseIdle.restart()
+            if (lib.padOn) mouseIdle.restart()
         }
     }
     onPadOnChanged: mouseIdle.stop()
