@@ -41,11 +41,12 @@ Canvas {
         ctx.clip()
         if (resolved.toString() !== "" && isImageLoaded(resolved)) {
             let sx = 0, sy = 0, sw = probe.implicitWidth, sh = probe.implicitHeight
-            if (sw > 0 && sh > 0) {
+            // el recorte solo vale si la sonda ya midió esta misma imagen (al cambiar de juego podía medir la anterior)
+            if (sw > 0 && sh > 0 && probe.status === Image.Ready && probe.source.toString() === resolved.toString()) {
                 const k = Math.max(w / sw, ch / sh)
                 const cw = w / k, chh = ch / k
                 sx = (sw - cw) / 2; sy = (sh - chh) / 2; sw = cw; sh = chh
-                ctx.drawImage(resolved, sx, sy, sw, sh, 0, 0, w, ch)
+                try { ctx.drawImage(resolved, sx, sy, sw, sh, 0, 0, w, ch) } catch (e) { ctx.drawImage(resolved, 0, 0, w, ch) }
             } else ctx.drawImage(resolved, 0, 0, w, ch)
         } else {
             ctx.fillStyle = "rgba(255,255,255,0.55)"          // sin arte: reflejo translúcido

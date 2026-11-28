@@ -55,7 +55,7 @@ class Launchers(unittest.TestCase):
         found = launchers.find("ubisoft", [route])
         self.assertEqual([f["prefix"] for f in found], [str(prefix)])
         games = launchers.installed_games("ubisoft", str(prefix))
-        self.assertEqual((games[0]["id"], games[0]["title"]), ("2688", "WATCH DOGS2"))
+        self.assertEqual((games[0]["id"], games[0]["title"]), ("2688", "Watch Dogs 2"))
         self.assertTrue(os.path.isdir(games[0]["folder"]))
         self.assertEqual(launchers.installed_games("ea", str(launchers.find("ea", [route])[0]["prefix"])),
                          [{"id": "1234567,7654321", "title": "Dead Space", "folder": str(game.parent)}])
@@ -75,6 +75,11 @@ class Launchers(unittest.TestCase):
             self.assertEqual(games[0]["store_id"], {"store": "ubisoft", "id": "2688"})
             self.assertIn("umu-run", port["launch"])
             self.assertEqual(port["launch"][-1], "uplay://launch/2688/0")
+            self.assertEqual(port["proc"], "games\\WATCH_DOGS2\\")          # el juego, no el lanzador
+            from omnia.games.launcher_games import LauncherGamesDetector as D
+            g = games[0]
+            self.assertFalse(D().is_running(g, port, ["C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher\\UbisoftConnect.exe"]))
+            self.assertTrue(D().is_running(g, port, ["C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher\\games\\WATCH_DOGS2\\bin\\WatchDogs2.exe"]))
             self.assertIn("WINEPREFIX=" + str(prefix), port["launch"])
             launchers.forget()
             with mock.patch.object(launchers, "_lutris_rows", return_value=[("Watch Dogs 2", "watch-dogs-2", str(prefix))]):
@@ -167,6 +172,13 @@ class EaStore(unittest.TestCase):
         self.assertEqual([(g["id"], g["title"]) for g in store.library()], [("1234567", "Dead Space")])   # sin red: la lista guardada
         with self.assertRaises(StoreError):
             ea.parse_token("<html>login</html>")
+
+    def test_login_works_even_if_the_game_list_fails(self):
+        opener, _ = fake_open([{"data": {"me": {"player": {"displayName": "J"}}}}, OSError("graphql caído"), OSError("sigue caído")])
+        store = ea.Ea(self.tmp, opener=opener)
+        st = store.login('{"access_token":"' + "B" * 60 + '","expires_in":"3599"}')
+        self.assertTrue(st["logged_in"])
+        self.assertEqual(store.library(), [])
 
 
 class ApiRoutes(unittest.TestCase):

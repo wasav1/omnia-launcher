@@ -87,15 +87,12 @@ Window {
                                   })
                 else if (page.indexOf(win.steamTokenUrl) === 0)
                     // token de corta duración de la Web API (JWT); Omnia consulta la lista una vez y no lo guarda
-                    runJavaScript("document.body ? document.body.innerText : ''", function(t) {
+                    // se lee en la propia página (con su atob): el token y el steamid que va dentro del JWT («sub»)
+                    runJavaScript("(function(){try{var d=JSON.parse(document.body.innerText);var t=(d&&d.data&&d.data.webapi_token)||'';"
+                                  + "var p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');p+='==='.slice((p.length+3)%4);"
+                                  + "return JSON.stringify({token:t,sid:JSON.parse(atob(p)).sub||''})}catch(e){return ''}})()", function(t) {
                         let d = {}; try { d = JSON.parse(t) } catch (e) {}
-                        const tok = d && d.data && d.data.webapi_token || ""
-                        let sid = ""
-                        try {
-                            const part = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
-                            sid = JSON.parse(Qt.atob(part + "===".slice((part.length + 3) % 4))).sub || ""
-                        } catch (e) {}
-                        if (tok && sid) win.deliver(JSON.stringify({ steamid: sid, name: win.steamName, token: tok }))
+                        if (d.token && d.sid) win.deliver(JSON.stringify({ steamid: d.sid, name: win.steamName, token: d.token }))
                         else if (win.attempts++ < 1) view.url = "https://steamcommunity.com/my/"        // sin sesión en la tienda: se inicia
                         else win.reveal()
                     })

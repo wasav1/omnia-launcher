@@ -95,7 +95,10 @@ class Ea:
             player = ((self._gql(fresh["token"], "query{me{player{displayName}}}").get("me") or {}).get("player") or {})
         except StoreError:
             raise StoreError("EA no aceptó la sesión. Inicia sesión otra vez.")
-        games = self._fetch_library(fresh["token"])
+        try:
+            games = self._fetch_library(fresh["token"])
+        except StoreError:        # la cuenta es válida aunque la lista falle (API no oficial): se conecta y se reintenta después
+            games = (self._session() or {}).get("games") or []
         self._save({**fresh, "account": str(player.get("displayName") or "")[:64], "games": games})
         return self.status()
 

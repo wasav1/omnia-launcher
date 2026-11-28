@@ -11,6 +11,12 @@ from ..stores import launchers
 from .base import Detector
 
 
+def running_needle(launcher: str, folder: str) -> str:
+    """Texto que aparece en la orden del juego en marcha: «games\\WATCH_DOGS2\\» o «EA Games\\Dead Space\\»."""
+    name = os.path.basename(folder.rstrip("/"))
+    return ("games\\" if launcher == "ubisoft" else "EA Games\\") + name + "\\"
+
+
 class LauncherGamesDetector(Detector):
     name = "launchers"
     label = "Ubisoft / EA"
@@ -38,5 +44,7 @@ class LauncherGamesDetector(Detector):
                         "ports": [{"id": gid + "-main", "name": spec["name"], "chips": [spec["name"]],
                                    "launch": launchers.launch_argv(where["prefix"], where["exe"], uri),
                                    "cwd": os.path.dirname(where["exe"]), "check": item["folder"],
-                                   "proc": os.path.basename(where["exe"])}]})
+                                   # cada juego se reconoce por su carpeta en la línea de órdenes de Wine (con «\\»), no por el
+                                   # lanzador: con Ubisoft Connect abierto no deben contar como en marcha todos sus juegos
+                                   "proc": running_needle(launcher, item["folder"])}]})
         return games

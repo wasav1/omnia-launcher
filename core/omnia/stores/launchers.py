@@ -215,8 +215,11 @@ def _unix_path(prefix: str, windows: str) -> str:
 
 def _folder_title(folder: str) -> str:
     """«C:/Program Files (x86)/Ubisoft/Ubisoft Game Launcher/games/WATCH_DOGS2/» → «WATCH_DOGS2»."""
-    name = re.split(r"[\\/]", (folder or "").rstrip("\\/"))[-1]
-    return name.replace("_", " ").strip()
+    name = re.split(r"[\\/]", (folder or "").rstrip("\\/"))[-1].replace("_", " ")
+    name = re.sub(r"(?<=[A-Za-z])(?=\d)", " ", name)                   # «DOGS2» → «DOGS 2»
+    if name.isupper():                                                   # «WATCH DOGS 2» → «Watch Dogs 2»
+        name = " ".join(w if any(c.isdigit() for c in w) or len(w) <= 3 and w in ("II", "III", "IV", "VI") else w.capitalize() for w in name.split())
+    return " ".join(name.split())
 
 
 def launch_uri(launcher: str, game_id: str, action="launch") -> str:

@@ -243,7 +243,7 @@
         <translation>Error %1</translation>
     </message>
     <message>
-        <location line="+106"/>
+        <location line="+90"/>
         <location line="+21"/>
         <source>Ahorro de energía</source>
         <translation>Power saver</translation>
@@ -278,11 +278,6 @@
         <location line="+97"/>
         <source>No se pudo ejecutar la acción</source>
         <translation>Could not perform the action</translation>
-    </message>
-    <message>
-        <location line="-161"/>
-        <source>%1 · ID %2</source>
-        <translation>%1 · ID %2</translation>
     </message>
 </context>
 <context>
@@ -4531,7 +4526,7 @@
 <context>
     <name>OmniaLibrary</name>
     <message>
-        <location filename="../OmniaLibrary.qml" line="+875"/>
+        <location filename="../OmniaLibrary.qml" line="+876"/>
         <source>Desplazar ficha · Cambiar acción</source>
         <translation>Scroll details · Change action</translation>
     </message>
@@ -4674,7 +4669,7 @@
         <translation>No telemetry data</translation>
     </message>
     <message>
-        <location filename="../OmniaLibraryHero.qml" line="+116"/>
+        <location filename="../OmniaLibraryHero.qml" line="+115"/>
         <source>En ejecución</source>
         <translation>Running</translation>
     </message>
@@ -4956,6 +4951,19 @@
         <location filename="../OmniaBigHeader.qml" line="+12"/>
         <source>Añadir juego</source>
         <translation>Add game</translation>
+    </message>
+</context>
+<context>
+    <name>OmniaLibraryHero</name>
+    <message>
+        <location filename="../OmniaLibraryHero.qml" line="-36"/>
+        <source>Última sesión: %1</source>
+        <translation>Last session: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tiempo jugado: %1</source>
+        <translation>Time played: %1</translation>
     </message>
 </context>
 <context>
