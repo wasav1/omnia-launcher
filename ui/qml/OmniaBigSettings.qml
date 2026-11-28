@@ -130,6 +130,7 @@ Item {
                 // Una sola fila por tienda: el botón principal y, si aplica, un segundo botón al lado
                 // (abrir el inicio de sesión en tu navegador, o cancelar el que está en curso). ←/→ eligen el botón.
                 const alt = browser ? { id: "store-cancel", text: qsTr("Cancelar") }
+                    : (id === "epic" && account?.available && !account.logged_in && !pending) ? { id: "store-window", text: qsTr("Ventana de Omnia") }
                     : (id !== "steam" && !account?.web_login && account?.available && !account.logged_in && !pending) ? { id: "store-browser", text: qsTr("En el navegador") } : null
                 out.push({ id:"store-account", store:id, kind:pending || !account?.available ? "info" : "action",
                     label:accounts.names[id], desc:desc, alt:alt,
@@ -242,6 +243,7 @@ Item {
             break
         }
         case "store-browser": set.storeAccounts.startLink(r.store, true); break
+        case "store-window": set.storeAccounts.startLink(r.store, false); break
         case "store-cancel": set.storeAccounts.linking = ""; set.storeAccounts.pasted = ""; break
         case "store-account": {
             const accounts = set.storeAccounts
@@ -253,7 +255,7 @@ Item {
                 else set.pendingDisconnect = r.store
             } else {
                 set.pendingDisconnect = ""
-                accounts.startLink(r.store, false)
+                accounts.startLink(r.store, r.store === "epic")      // Epic: su captcha solo funciona en el navegador del sistema
             }
             break
         }

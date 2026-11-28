@@ -200,7 +200,7 @@ Item {
             readonly property real pout: intro.ease((intro.tt - 6.7) / 0.5)
             text: "Omnia"
             color: intro.host.ink; font.family: intro.host.uiFont; font.pixelSize: 84 * intro.u; font.weight: Font.Bold
-            font.letterSpacing: (0.3 - 0.27 * pin) * font.pixelSize
+            font.letterSpacing: (0.3 - 0.27 * pin) * 84 * intro.u
             opacity: pin * (1 - pout)
             transform: Translate { y: (1 - word.pin) * 20 * intro.u - word.pout * 12 * intro.u }
             layer.enabled: word.pin > 0 && word.pin < 1

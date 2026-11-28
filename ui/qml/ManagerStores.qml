@@ -336,7 +336,9 @@ Item {
                 anchors { fill: parent; margins: st.s * 8 }
                 radius: st.s * 12; color: st.manager.surface; clip: true
                 Image { id: cov; anchors { left: parent.left; right: parent.right; top: parent.top } height: width * 1.4
-                        source: cell.modelData.art; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: true; sourceSize.width: 400 }
+                        source: cell.modelData.art; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: true; sourceSize.width: 400
+                        // sin carátula vertical en Steam: su cabecera horizontal
+                        onStatusChanged: if (status === Image.Error && String(source).indexOf("/library_600x900.jpg") > 0) source = String(source).replace("library_600x900.jpg", "header.jpg") }
                 Text { anchors.centerIn: cov; visible: cov.status !== Image.Ready; width: cov.width - st.s * 16; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
                        text: cell.modelData.name; color: st.manager.muted; font.family: "Hanken Grotesk"; font.pixelSize: st.s * 14 }
                 Rectangle { anchors { left: parent.left; top: parent.top; margins: st.s * 8 } width: badge.implicitWidth + st.s * 14; height: st.s * 22; radius: height / 2; color: "#CC0B0F14"
@@ -418,8 +420,10 @@ Item {
                             Row {
                                 visible: st.connecting !== acc.modelData
                                 spacing: st.s * 8
-                                AccountButton { primary: true; visible: acc.info && acc.info.available && !acc.info.logged_in; text: qsTr("Abrir inicio de sesión"); onClicked: st.startLink(acc.modelData) }
-                                AccountButton { text: qsTr("Usar mi navegador"); visible: acc.modelData !== "steam" && !(acc.info && acc.info.web_login) && acc.info && acc.info.available && !acc.info.logged_in; onClicked: st.startLink(acc.modelData, true) }
+                                // Epic: su captcha rechaza la ventana integrada aunque se resuelva bien; por eso abre el navegador del
+                                // sistema y la ventana de Omnia queda como segunda opción.
+                                AccountButton { primary: true; visible: acc.info && acc.info.available && !acc.info.logged_in; text: qsTr("Abrir inicio de sesión"); onClicked: st.startLink(acc.modelData, acc.modelData === "epic") }
+                                AccountButton { text: acc.modelData === "epic" ? qsTr("Ventana de Omnia") : qsTr("Usar mi navegador"); visible: acc.modelData !== "steam" && !(acc.info && acc.info.web_login) && acc.info && acc.info.available && !acc.info.logged_in; onClicked: st.startLink(acc.modelData, acc.modelData !== "epic") }
                                 AccountButton { visible: acc.modelData === "steam" && acc.info && acc.info.logged_in; text: qsTr("Actualizar"); onClicked: st.startLink("steam") }
                                 AccountButton { visible: acc.info && acc.info.logged_in; text: qsTr("Cerrar sesión"); onClicked: st.unlink(acc.modelData) }
                             }

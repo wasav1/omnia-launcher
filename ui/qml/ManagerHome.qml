@@ -224,7 +224,7 @@ Item {
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: !!home.current && !!home.current.originalPrice && home.current.kind === "deal"
-                                text: home.current ? home.current.originalPrice : ""
+                                text: home.current ? (home.current.originalPrice || "") : ""
                                 color: Theme.color.muted; font.family: Theme.font.family; font.pixelSize: 14; font.strikeout: true
                             }
                         }

@@ -14,7 +14,11 @@ Canvas {
     property real alignX: 0.5                      // 0 = recorta mostrando la izquierda, 1 = la derecha
     property bool retainWhileLoading: false
     property bool ready: false                     // la imagen ya está cargada y dibujada
+    // Steam no tiene carátula vertical para algunos juegos (404): se usa su cabecera horizontal, recortada.
+    property string fallback: ""
+    onSourceChanged: fallback = ""
     readonly property url resolved: {
+        if (fallback !== "") return fallback
         const t = source.toString()
         return t !== "" && t.charAt(0) === "/" ? "file://" + t : source
     }
@@ -25,7 +29,13 @@ Canvas {
         source: cv.resolved
         visible: false
         asynchronous: true
-        onStatusChanged: if (status === Image.Ready || (cv.retainWhileLoading && status === Image.Error)) cv.requestPaint()
+        onStatusChanged: {
+            if (status === Image.Error && cv.fallback === "" && cv.source.toString().indexOf("/library_600x900.jpg") > 0) {
+                cv.fallback = cv.source.toString().replace("library_600x900.jpg", "header.jpg")
+                return
+            }
+            if (status === Image.Ready || (cv.retainWhileLoading && status === Image.Error)) cv.requestPaint()
+        }
     }
     onResolvedChanged: { ready = false; if (resolved.toString() !== "") loadImage(resolved); requestPaint() }
     Component.onCompleted: { if (resolved.toString() !== "") loadImage(resolved) }

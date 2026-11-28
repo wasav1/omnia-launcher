@@ -317,9 +317,13 @@ Item {
         if (bigModeWindow) return
         api.padSeq = -1
         api.controlsEnabled = true
-        bigModeWindow = bigModeComponent.createObject(manager)
-        if (bigModeWindow) bigModeWindow.show()
-        else api.controlsEnabled = false
+        // Dentro del Component, `manager` sería la propiedad de la propia ventana (quedaba vacía y «Ir al escritorio» fallaba):
+        // se pasa el gestor al crearla.
+        bigModeWindow = bigModeComponent.createObject(manager, { manager: manager })
+        if (bigModeWindow) {
+            bigModeWindow.show()
+            if (manager.Window.window) manager.Window.window.hide()   // Desktop se cierra mientras Big Mode está abierto; vuelve al cerrarlo
+        } else api.controlsEnabled = false
     }
     function closeBigMode() {
         if (bigModeWindow) bigModeWindow.close()
@@ -759,6 +763,6 @@ Item {
 
     Component {
         id: bigModeComponent
-        ManagerBigModeWindow { manager: manager }
+        ManagerBigModeWindow {}
     }
 }
