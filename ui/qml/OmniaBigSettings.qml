@@ -99,6 +99,12 @@ Item {
                 out.push({ id: "inmute", kind: "toggle", label: qsTr("Silenciar el micrófono"), desc: "", on: !!m.muted })
             }
         } else if (set.tab === 3) {
+            const gb = a.guideButton || {}
+            H(qsTr("Todos los mandos"))
+            out.push({ id: "guide", kind: "toggle", label: qsTr("El botón central abre Omnia"),
+                       desc: gb.enabled !== false && gb.steam_pending ? qsTr("Cierra Steam una vez para que deje de usar este botón; Omnia lo ajusta solo.")
+                                                                      : qsTr("El botón Xbox, PS o Home abre Big Mode o lo trae al frente. Con un juego abierto sigue siendo del juego."),
+                       on: gb.enabled !== false })
             if (!set.padsLoaded) out.push({ id: "loading", kind: "info", label: qsTr("Buscando mandos…"), desc: "" })
             else if (!set.pads.length) out.push({ id: "nopad", kind: "info", label: qsTr("No hay ningún mando conectado"), desc: qsTr("Conecta uno por USB o Bluetooth y aparecerá aquí.") })
             for (const p of set.pads) {
@@ -279,6 +285,7 @@ Item {
         case "scan": a.call("POST", "/library/refresh", function(st) { a.refresh(); a.notify(st === 200 ? qsTr("Biblioteca actualizada.") : qsTr("No se pudo actualizar la biblioteca.")) }); set.play("confirm"); break
         case "snd": a.uiSounds = !r.on; a.setSounds({ enabled: !r.on }, function(st, b) { set.saved(st, b); set.play("toggle") }); break
         case "gm": a.setGameMode({ enabled: !r.on }, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
+        case "guide": a.setGuideButton(!r.on, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
         case "gmferal": a.setGameMode({ feral: !r.on }, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
         case "pack": case "lang": case "cur": case "gmprofile": case "out": case "in": case "pfam": set.cycle(r, 1); break
         case "sndtest": set.runSoundTest(); break

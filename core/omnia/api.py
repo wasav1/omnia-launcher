@@ -42,6 +42,7 @@ from . import (
     roms,
     saves,
     security,
+    steam_guide,
     store_deals,
     store_news,
     system,
@@ -104,6 +105,7 @@ class Api:
         self.desktop_visible = True          # lo actualiza el vigilante de ventanas de KWin (D-Bus); por defecto se asume activo
         self._gate_t, self._gate_v = 0.0, True
         self.gamemode = None                       # lo asigna el servicio (gamemode.GameMode)
+        self.steam_guide = None                    # lo asigna el servicio (steam_guide.SteamGuide)
         self.sessions = None                       # lo asigna el servicio (sessions.Sessions)
         self.menu_open, self._last_poll = False, 0.0       # el Big Menu abierto lo comunica la UI; _last_poll evita un estado atascado
         self.routes = {
@@ -122,6 +124,7 @@ class Api:
             "/settings/news": ("POST", True, self.settings_news),
             "/settings/currency": ("POST", True, self.settings_currency),
             "/settings/game-mode": ("POST", True, self.settings_game_mode),
+            "/settings/guide-button": ("POST", True, self.settings_guide_button),
             "/settings/performance": ("POST", True, self.settings_performance),
             "/settings/power-profile": ("POST", True, self.settings_power_profile),
             "/system/power": ("GET", True, self.system_power),
@@ -472,6 +475,7 @@ class Api:
                 "news_stores": self._news_stores(cfg),
                 **self._currency_settings(cfg, language),
                 "game_mode": self._game_mode_settings(cfg),
+                "guide_button": self._guide_button_settings(cfg),
                 **mangohud.options_from(self.store.dir),
                 "update_check": cfg.get("update_check", True) is not False,
                 "mangohud": cfg.get("mangohud_enabled", False) is True, "mangohud_installed": bool(shutil.which("mangohud")),
@@ -1604,6 +1608,38 @@ class Api:
     def _gamemode_env(self):
         gm = gamemode.settings(load_json(self.store.dir / "config.json", {}))
         return {"OMNIA_GAMEMODE": "1"} if gm["enabled"] and gm["feral"] and shutil.which("gamemoderun") else {}
+
+    def config(self) -> dict:
+        cfg = load_json(self.store.dir / "config.json", {})
+        return cfg if isinstance(cfg, dict) else {}
+
+    def _guide_button_settings(self, cfg) -> dict:
+        """Botón central del mando: abre Omnia; `steam_pending`: falta cerrar Steam para que lo suelte."""
+        on = steam_guide.enabled(cfg)
+        pending = False
+        if self.steam_guide is not None:
+            try:
+                pending = self.steam_guide.pending(on)
+            except OSError:
+                pending = False
+        return {"enabled": on, "steam_found": bool(steam_guide.steam_roots(Path.home())), "steam_pending": pending}
+
+    def settings_guide_button(self, q):
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        if not isinstance(body.get("enabled"), bool):
+            raise ApiError(400, "enabled debe ser verdadero o falso.")
+        cfg = self._update_config(guide_button=body["enabled"])
+        if self.steam_guide is not None:
+            try:
+                self.steam_guide.sync(body["enabled"])      # con Steam cerrado se aplica ya; si no, al cerrarlo
+            except OSError:
+                pass
+        return {"ok": True, "guide_button": self._guide_button_settings(cfg)}
+
+    def game_open(self) -> bool:
+        """¿Hay un juego de la biblioteca abierto? (mismo cálculo que silencia el mando en la estantería)."""
+        self.pad_gate()
+        return not self._gate_v
 
     def _game_mode_settings(self, cfg) -> dict:
         gm = gamemode.settings(cfg if isinstance(cfg, dict) else {})

@@ -232,7 +232,7 @@
 <context>
     <name>Api</name>
     <message>
-        <location filename="../Api.qml" line="+429"/>
+        <location filename="../Api.qml" line="+431"/>
         <source>Lanzando %1…</source>
         <translation>Launching %1…</translation>
     </message>
@@ -244,23 +244,23 @@
     </message>
     <message>
         <location line="+90"/>
-        <location line="+21"/>
+        <location line="+27"/>
         <source>Ahorro de energía</source>
         <translation>Power saver</translation>
     </message>
     <message>
-        <location line="-21"/>
+        <location line="-27"/>
         <source>Equilibrado</source>
         <translation>Balanced</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+21"/>
+        <location line="+27"/>
         <source>Rendimiento</source>
         <translation>Performance</translation>
     </message>
     <message>
-        <location line="-19"/>
+        <location line="-25"/>
         <source>%1 FPS</source>
         <translation>%1 FPS</translation>
     </message>
@@ -270,7 +270,7 @@
         <translation>No limit</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+25"/>
         <source>Sin cambios</source>
         <translation>No change</translation>
     </message>
@@ -2263,7 +2263,27 @@
         <translation>Sound pack</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
+        <source>El botón central del mando abre Omnia</source>
+        <translation>The controller's center button opens Omnia</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El botón Xbox, PS o Home abre Big Mode o lo trae al frente. Con un juego abierto sigue siendo del juego.</source>
+        <translation>The Xbox, PS or Home button opens Big Mode or brings it to the front. While a game is open, it still belongs to the game.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cierra Steam una vez para que deje de usar este botón; Omnia lo ajusta solo.</source>
+        <translation>Close Steam once so it stops using this button; Omnia adjusts it automatically.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El botón Xbox, PS o Home abre Big Mode o lo trae al frente. Steam ya no lo usa fuera de los juegos; su overlay sigue igual.</source>
+        <translation>The Xbox, PS or Home button opens Big Mode or brings it to the front. Steam no longer uses it outside games; its overlay still works.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Abrir Big Mode</source>
         <translation>Open Big Mode</translation>
     </message>
@@ -2992,7 +3012,7 @@
 <context>
     <name>OmniaBigSettings</name>
     <message>
-        <location filename="../OmniaBigSettings.qml" line="+361"/>
+        <location filename="../OmniaBigSettings.qml" line="+368"/>
         <location line="+183"/>
         <source>Volver</source>
         <translation>Back</translation>
@@ -3003,7 +3023,7 @@
         <translation>Settings</translation>
     </message>
     <message>
-        <location line="-324"/>
+        <location line="-331"/>
         <source>Aplicación</source>
         <translation>Application</translation>
     </message>
@@ -3018,7 +3038,7 @@
         <translation>Omnia will display text in the selected language.</translation>
     </message>
     <message>
-        <location line="+495"/>
+        <location line="+502"/>
         <source>Mover y ajustar</source>
         <translation>Move and adjust</translation>
     </message>
@@ -3033,17 +3053,17 @@
         <translation>Change category</translation>
     </message>
     <message>
-        <location line="-497"/>
+        <location line="-504"/>
         <source>Español</source>
         <translation>Spanish</translation>
     </message>
     <message>
-        <location line="+169"/>
+        <location line="+175"/>
         <source>Idioma guardado.</source>
         <translation>Language saved.</translation>
     </message>
     <message>
-        <location line="-150"/>
+        <location line="-156"/>
         <source>Biblioteca</source>
         <translation>Library</translation>
     </message>
@@ -3063,7 +3083,7 @@
         <translation>Scan for games</translation>
     </message>
     <message>
-        <location line="+211"/>
+        <location line="+217"/>
         <source>Biblioteca actualizada.</source>
         <translation>Library updated.</translation>
     </message>
@@ -3073,7 +3093,7 @@
         <translation>Could not update the library.</translation>
     </message>
     <message>
-        <location line="-250"/>
+        <location line="-256"/>
         <source>General</source>
         <translation>General</translation>
     </message>
@@ -3099,12 +3119,12 @@
     </message>
     <message>
         <location line="+0"/>
-        <location line="+100"/>
+        <location line="+106"/>
         <source>Cuentas de tiendas</source>
         <translation>Store accounts</translation>
     </message>
     <message>
-        <location line="-99"/>
+        <location line="-105"/>
         <source>Automático</source>
         <translation>Automatic</translation>
     </message>
@@ -3223,13 +3243,13 @@
     <message>
         <location line="+0"/>
         <location line="+11"/>
-        <location line="+35"/>
+        <location line="+41"/>
         <location line="+7"/>
         <source>Cambiar</source>
         <translation>Change</translation>
     </message>
     <message>
-        <location line="-50"/>
+        <location line="-56"/>
         <source>Sonidos de la interfaz</source>
         <translation>Interface sounds</translation>
     </message>
@@ -3384,7 +3404,27 @@
         <translation>Mute microphone</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>Todos los mandos</source>
+        <translation>All controllers</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El botón central abre Omnia</source>
+        <translation>The center button opens Omnia</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cierra Steam una vez para que deje de usar este botón; Omnia lo ajusta solo.</source>
+        <translation>Close Steam once so it stops using this button; Omnia adjusts it automatically.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El botón Xbox, PS o Home abre Big Mode o lo trae al frente. Con un juego abierto sigue siendo del juego.</source>
+        <translation>The Xbox, PS or Home button opens Big Mode or brings it to the front. While a game is open, it still belongs to the game.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Buscando mandos…</source>
         <translation>Searching for controllers…</translation>
     </message>
@@ -3650,7 +3690,7 @@
         <translation>There is no valid return URL on the clipboard yet.</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+22"/>
         <source>Nombre guardado.</source>
         <translation>Name saved.</translation>
     </message>

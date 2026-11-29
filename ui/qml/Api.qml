@@ -68,6 +68,7 @@ QtObject {
     property var newsStores: ["omnia", "steam", "epic", "gog", "amazon"]   // tiendas con novedades (Ajustes → Novedades)
     // modo juego de Omnia: perfil de energía mientras se juega ("" sin cambios) y GameMode de Feral
     property var gameModeSettings: ({ enabled: true, profile: "performance", feral: true, feral_installed: false })
+    property var guideButton: ({ enabled: true, steam_found: false, steam_pending: false })   // botón central del mando abre Omnia
     property string currency: "USD"         // moneda de los precios (Ajustes → General); la del sistema si `currencyAuto`
     property bool currencyAuto: true
     property string currencySystem: "USD"
@@ -300,6 +301,7 @@ QtObject {
                 if (Array.isArray(body.news_stores)) api.newsStores = body.news_stores
                 api.applyCurrency(body)
                 if (body.game_mode) api.gameModeSettings = body.game_mode
+                if (body.guide_button) api.guideButton = body.guide_button
                 api.fpsLimit = Number(body.fps_limit) || 0
                 api.hudVisible = body.hud_visible !== false
                 api.updateCheck = body.update_check !== false
@@ -562,6 +564,12 @@ QtObject {
             if (status === 200 && body && body.game_mode) api.gameModeSettings = body.game_mode
             if (done) done(status, body)
         }, changes)
+    }
+    function setGuideButton(on, done) {
+        call("POST", "/settings/guide-button", function(status, body) {
+            if (status === 200 && body && body.guide_button) api.guideButton = body.guide_button
+            if (done) done(status, body)
+        }, { enabled: on })
     }
     function gameProfileLabel(p) { return p === "power-saver" ? qsTr("Ahorro de energía") : p === "performance" ? qsTr("Rendimiento") : qsTr("Sin cambios") }
     function applyCurrency(body) {
