@@ -197,5 +197,80 @@ Window {
             self.assertEqual(result.returncode, CHECKS_OK, result.stdout + result.stderr)
 
 
+@unittest.skipUnless(shutil.which('qml6'), 'Requiere qml6 para cargar el Catálogo')
+class CatalogConsoleFilterQml(unittest.TestCase):
+    """Fila de consolas del Catálogo: visible con Todas/Omnia, se elige con clic o ←/→ y pide platform=… al gestor."""
+    def test_console_chips(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for f in QML.iterdir():
+                if f.suffix in ('.qml', '.js'):
+                    shutil.copyfile(f, root / f.name)
+            (root / 'test.qml').write_text('''import QtQuick
+import QtQuick.Window
+Window {
+    visible: true; width: 1200; height: 800
+    QtObject {
+        id: fake
+        property string query: ""
+        property string exploreFilter: "all"
+        property string exploreSort: "year-desc"
+        property string exploreConsole: ""
+        property var catalogConsoles: [{ slug: "ps4", name: "PlayStation 4" }, { slug: "switch", name: "Nintendo Switch" }, { slug: "zz", name: "Rara" }]
+        property string catalogLinkTargetId: ""
+        property string onlineWarning: ""
+        property bool onlineBusy: false
+        readonly property var exploreSources: [{ k: "all", label: "Todas", logo: "" }]
+        readonly property var exploreItems: []
+        function localMatch(g) { return null }
+        function loadOnline(p) {}
+        function loadNextOnline() {}
+        function openStoreSettings() {}
+    }
+    QtObject { id: stores; property bool ready: true; property bool loadingContent: false }
+    CatalogPanel { id: cat; anchors.fill: parent; manager: fake; stores: stores }
+    function fail(msg) { console.error(msg); Qt.exit(1) }
+    function find(item, name) {
+        if (item.objectName === name) return item
+        for (let i = 0; i < item.children.length; i++) { const r = find(item.children[i], name); if (r) return r }
+        return null
+    }
+    Timer {
+        interval: 50; running: true
+        onTriggered: {
+            const list = find(cat, "consoleFilter")
+            if (!list || !list.visible) return fail("console row must be visible with Todas")
+            const labels = cat.consoleOptions.map(o => o.label).join(",")
+            if (labels !== "Todas las consolas,PS4,Switch,Rara") return fail("labels " + labels)
+            cat.pickConsole(2)
+            if (fake.exploreConsole !== "switch") return fail("pick " + fake.exploreConsole)
+            list.forceActiveFocus()
+            list.Keys.rightPressed({ key: Qt.Key_Right, accepted: false })
+            if (fake.exploreConsole !== "zz") return fail("right " + fake.exploreConsole)
+            cat.pickConsole(99)
+            if (fake.exploreConsole !== "zz") return fail("clamp end " + fake.exploreConsole)
+            cat.pickConsole(0)
+            if (fake.exploreConsole !== "") return fail("todas " + fake.exploreConsole)
+            fake.exploreFilter = "steam"
+            if (list.visible) return fail("console row must hide for a store filter")
+            fake.exploreFilter = "omnia"
+            if (!list.visible) return fail("console row must show for Omnia (ports)")
+            Qt.exit(CHECKS_OK)
+        }
+    }
+}
+'''.replace('CHECKS_OK', str(CHECKS_OK)))
+            env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_FORCE_STDERR_LOGGING='1', QT_LOGGING_TO_CONSOLE='1',
+                       MANGOHUD='0', DISABLE_MANGOHUD='1')
+            result = subprocess.run(['qml6', str(root / 'test.qml')], check=False, env=env,
+                                    capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, CHECKS_OK, result.stdout + result.stderr)
+
+    def test_manager_passes_console_to_catalog(self):
+        source = (QML / 'OmniaManager.qml').read_text()
+        self.assertIn('platform: exploreConsole', source)
+        self.assertIn('onExploreConsoleChanged: loadOnline(1)', source)
+
+
 if __name__ == '__main__':
     unittest.main()

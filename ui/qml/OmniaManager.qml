@@ -14,6 +14,19 @@ Item {
     property int onlinePageSize: 30
     property string exploreFilter: "all"
     property string exploreSort: "year-desc"
+    // Filtro por consola de los ports de Omnia ("" = todas). Se pide al catálogo con platform=…
+    property string exploreConsole: ""
+    property var catalogConsoles: []
+    property bool consolesLoading: false
+    onExploreConsoleChanged: loadOnline(1)
+    function loadCatalogConsoles() {
+        if (catalogConsoles.length || consolesLoading) return
+        consolesLoading = true
+        api.catalogPlatforms(function(status, body) {
+            manager.consolesLoading = false
+            if (status === 200 && body) manager.catalogConsoles = (body.items || []).filter(p => !!p.slug)
+        })
+    }
     property var detailGame: null
     property var storeDetailItem: null
     property var packageOptions: []
@@ -91,7 +104,8 @@ Item {
         if (exploreFilter === "all" || exploreFilter === "omnia") onlineGames.forEach(function(g) {
             source.push({ kind: "omnia", game: g, name: g.name || "", art: manager.imageFor(g, ["grid", "hero"]), store: qsTr("Omnia · ports"), logo: "images/stores/omnia.svg", platform: (g.platforms || []).map(p => p.name || p.slug).join(" · "), info: [g.year || g.releaseYear || "", (g.genres || []).slice(0, 2).join(" · ")].filter(Boolean).join(" · "), year: Number(g.year || g.releaseYear || 0), installed: !!manager.localMatch(g) })
         })
-        if (exploreFilter !== "omnia") storesView.allItems.forEach(function(i) {
+        // Con una consola elegida, de las tiendas solo quedan sus juegos de PC (y solo si la consola es PC).
+        if (exploreFilter !== "omnia" && (exploreFilter !== "all" || !exploreConsole || exploreConsole === "pc")) storesView.allItems.forEach(function(i) {
             if (exploreFilter === "all" || i.store === exploreFilter) source.push({ kind: "store", item: i, name: i.name || "", art: i.art || "", store: storesView.names[i.store] || "", logo: manager.storeLogo(i.store), platform: i.local ? (i.local.platform || i.local.sub || "PC") : "PC", info: i.installed ? qsTr("En biblioteca") : qsTr("Disponible para instalar"), year: Number((i.local && (i.local.year || i.local.releaseYear)) || i.year || 0), installed: !!i.installed })
         })
         const filtered = source.filter(function(i) { return !q || (i.name + " " + i.store + " " + i.platform).toLowerCase().indexOf(q) >= 0 })
@@ -126,12 +140,13 @@ Item {
         const requestedPage = page !== undefined ? Math.max(1, Number(page) || 1) : onlinePage
         if (requestedPage !== onlinePage || !append) onlinePage = requestedPage
         onlineBusy = true
-        api.catalogGames({page: requestedPage, pageSize: onlinePageSize, sort: "updatedAt", order: "desc", q: query}, function(status, body) {
+        api.catalogGames({page: requestedPage, pageSize: onlinePageSize, sort: "updatedAt", order: "desc", q: query, platform: exploreConsole}, function(status, body) {
             manager.onlineBusy = false
             if (status === 200 && body) {
                 const received = body.items || []
                 manager.onlineGames = append ? manager.onlineGames.concat(received.filter(function(g) { return !manager.onlineGames.some(x => x.id === g.id) })) : received
                 manager.onlineMeta = body.meta || {}
+                manager.loadCatalogConsoles()     // tras la primera respuesta: al arrancar, la conexión aún puede no estar lista
                 manager.onlinePage = Number(manager.onlineMeta.page) || requestedPage
                 const catalogNotice = body.warning ? (api.language === "en" ? api.localizeNotice(body.warning) : body.warning) : ""
                 manager.onlineWarning = manager.catalogLinkTargetId
@@ -354,7 +369,9 @@ Item {
         const toCatalog = key === "catalog" || key === "stores"
         if (toCatalog) key = "library"
         if (key !== page) { detailGame = null; storeDetailItem = null }   // las fichas emergentes no siguen abiertas en otra sección
-        if (key === "home" && onlineGames.length === 0 && !onlineBusy) loadOnline(1)
+        // Inicio muestra las novedades de todas las consolas: el filtro del Catálogo se suelta al ir allí.
+        if (key === "home" && exploreConsole) exploreConsole = ""
+        else if (key === "home" && onlineGames.length === 0 && !onlineBusy) loadOnline(1)
         if (key !== "library" && catalogLinkTargetId) catalogLinkTargetId = ""
         page = key
         if (key === "library") { loadOnline(); storesView.open() }

@@ -145,9 +145,71 @@ GlassPanel {
         }
     }
 
+    // ---------------- consolas de los ports (solo con «Todas» u «Omnia (ports)»)
+    // Fila horizontal de fichas que se desplaza sola hasta la elegida. Con teclado: Tab entra,
+    // ←/→ cambian de consola y la aplican al momento (como LB/RB en Big Mode), Inicio/Fin van a los extremos.
+    readonly property bool consolesVisible: (cat.manager.exploreFilter === "all" || cat.manager.exploreFilter === "omnia")
+                                            && (cat.manager.catalogConsoles || []).length > 0
+    readonly property var consoleOptions: [{ slug: "", label: qsTr("Todas las consolas") }].concat(
+        (cat.manager.catalogConsoles || []).map(p => ({ slug: p.slug, label: cat.shortConsole(p) })))
+    function shortConsole(p) {
+        const names = { nes: "NES", snes: "SNES", n64: "N64", gb: "Game Boy", gbc: "Game Boy Color", gba: "GBA", nds: "DS", "3ds": "3DS",
+                        gamecube: "GameCube", wii: "Wii", wiiu: "Wii U", switch: "Switch", switch2: "Switch 2", vb: "Virtual Boy",
+                        ps1: "PS1", ps2: "PS2", ps3: "PS3", ps4: "PS4", ps5: "PS5", psp: "PSP", psvita: "PS Vita",
+                        genesis: "Genesis", s32x: "32X", gg: "Game Gear", saturn: "Saturn", pce: "PC Engine", cdi: "CD-i",
+                        xseries: "Xbox Series", amiga: "Amiga", mobile: qsTr("Móvil"), pc: "PC" }
+        return names[p.slug] || p.name || p.slug
+    }
+    function pickConsole(index) {
+        const count = consoleOptions.length
+        const i = Math.max(0, Math.min(count - 1, index))
+        consoleList.currentIndex = i
+        if (cat.manager.exploreConsole !== consoleOptions[i].slug) {
+            cat.manager.exploreConsole = consoleOptions[i].slug
+            grid.contentY = 0
+        }
+    }
+    ListView {
+        id: consoleList
+        objectName: "consoleFilter"
+        anchors { left: parent.left; right: parent.right; top: sources.bottom; leftMargin: cat.pad; rightMargin: cat.pad; topMargin: visible ? 8 : 0 }
+        height: visible ? Theme.size.chip + 2 : 0
+        visible: cat.consolesVisible
+        orientation: ListView.Horizontal
+        spacing: 6
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        activeFocusOnTab: true
+        onCurrentIndexChanged: Qt.callLater(() => consoleList.positionViewAtIndex(consoleList.currentIndex, ListView.Contain))
+        model: cat.consoleOptions
+        currentIndex: Math.max(0, cat.consoleOptions.findIndex(o => o.slug === cat.manager.exploreConsole))
+        Keys.onLeftPressed: cat.pickConsole(currentIndex - 1)
+        Keys.onRightPressed: cat.pickConsole(currentIndex + 1)
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Home) { cat.pickConsole(0); event.accepted = true }
+            else if (event.key === Qt.Key_End) { cat.pickConsole(count - 1); event.accepted = true }
+        }
+        WheelHandler { onWheel: event => consoleList.flick((event.angleDelta.y || event.angleDelta.x) * 8, 0) }
+        delegate: Rectangle {
+            id: consoleChip
+            required property var modelData
+            required property int index
+            readonly property bool selected: cat.manager.exploreConsole === modelData.slug
+            readonly property bool keyFocus: consoleList.activeFocus && consoleList.currentIndex === index
+            height: Theme.size.chip + 2; radius: height / 2
+            width: consoleLabel.implicitWidth + 22
+            color: selected ? Theme.color.accentSoft : (consoleMouse.containsMouse ? Theme.color.glassFill : "transparent")
+            border.color: selected || keyFocus ? Theme.color.accent : Theme.color.glassBorder
+            border.width: keyFocus ? 2 : 1
+            Text { id: consoleLabel; anchors.centerIn: parent; text: consoleChip.modelData.label; color: consoleChip.selected ? Theme.color.accentLight : Theme.color.soft; font.family: Theme.font.family; font.pixelSize: Theme.font.size.small; font.weight: Font.DemiBold }
+            MouseArea { id: consoleMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                onClicked: cat.pickConsole(consoleChip.index) }
+        }
+    }
+
     Item {
         id: notice
-        anchors { left: parent.left; right: parent.right; top: sources.bottom; leftMargin: cat.pad; rightMargin: cat.pad; topMargin: visible ? 8 : 0 }
+        anchors { left: parent.left; right: parent.right; top: consoleList.bottom; leftMargin: cat.pad; rightMargin: cat.pad; topMargin: visible ? 8 : 0 }
         height: visible ? Math.max(warning.implicitHeight, cancelLink.visible ? 28 : 0) : 0
         visible: !!cat.manager.onlineWarning || !!cat.manager.catalogLinkTargetId
         Text {

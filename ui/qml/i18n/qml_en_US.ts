@@ -420,7 +420,17 @@
         <translation>Search the catalog · Enter searches online</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+44"/>
+        <source>Todas las consolas</source>
+        <translation>All consoles</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Móvil</source>
+        <translation>Mobile</translation>
+    </message>
+    <message>
+        <location line="+69"/>
         <source>Cancelar vínculo</source>
         <translation>Cancel linking</translation>
     </message>
@@ -2265,7 +2275,7 @@
     <message>
         <location line="+11"/>
         <source>El botón central del mando abre Omnia</source>
-        <translation>The controller's center button opens Omnia</translation>
+        <translation>The controller&apos;s center button opens Omnia</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -5013,12 +5023,12 @@
 <context>
     <name>OmniaManager</name>
     <message>
-        <location filename="../OmniaManager.qml" line="+140"/>
+        <location filename="../OmniaManager.qml" line="+152"/>
         <source>No se pudo cargar el catálogo.</source>
         <translation>Could not load the catalog.</translation>
     </message>
     <message>
-        <location line="+242"/>
+        <location line="+244"/>
         <source>Sin conexión: los paquetes en caché no se pueden instalar.</source>
         <translation>Offline: cached packages cannot be installed.</translation>
     </message>
@@ -5078,13 +5088,13 @@
         <translation>Folder removed; files remain on disk.</translation>
     </message>
     <message>
-        <location line="-226"/>
-        <location line="+227"/>
+        <location line="-228"/>
+        <location line="+229"/>
         <source>No se pudo actualizar la biblioteca.</source>
         <translation>Could not update the library.</translation>
     </message>
     <message>
-        <location line="-149"/>
+        <location line="-151"/>
         <source>Listo: %1 ahora lanza con el número de producto %2 de Ubisoft. La configuración anterior quedó en una copia .omnia.bak.</source>
         <translation>Done: %1 now launches with Ubisoft product number %2. The previous configuration was saved as a .omnia.bak copy.</translation>
     </message>
@@ -5094,7 +5104,7 @@
         <translation>Could not fix the launch.</translation>
     </message>
     <message>
-        <location line="+161"/>
+        <location line="+163"/>
         <source>No se pudo analizar la carpeta.</source>
         <translation>Could not scan the folder.</translation>
     </message>
@@ -5170,7 +5180,7 @@
         <translation>Play</translation>
     </message>
     <message>
-        <location filename="../OmniaManager.qml" line="-358"/>
+        <location filename="../OmniaManager.qml" line="-360"/>
         <source>No se pudo actualizar el juego.</source>
         <translation>Could not update the game.</translation>
     </message>
@@ -5312,7 +5322,7 @@
         <translation>Could not remove the catalog link.</translation>
     </message>
     <message>
-        <location line="-201"/>
+        <location line="-203"/>
         <source>Todas</source>
         <translation>All</translation>
     </message>
@@ -5323,12 +5333,12 @@
     </message>
     <message>
         <location line="+12"/>
-        <location line="+253"/>
+        <location line="+255"/>
         <source>Omnia · ports</source>
         <translation>Omnia · ports</translation>
     </message>
     <message>
-        <location line="-250"/>
+        <location line="-251"/>
         <source>En biblioteca</source>
         <translation>In library</translation>
     </message>
@@ -5338,7 +5348,7 @@
         <translation>Available to install</translation>
     </message>
     <message>
-        <location line="+297"/>
+        <location line="+300"/>
         <source>Actualizado: %1</source>
         <translation>Updated: %1</translation>
     </message>
@@ -5395,7 +5405,7 @@ The SHA-256 is verified and the update is applied to the current folder. Your sa
         <translation>No emulator selected. Choose one when you play.</translation>
     </message>
     <message>
-        <location filename="../OmniaManager.qml" line="-418"/>
+        <location filename="../OmniaManager.qml" line="-420"/>
         <source>Ver opciones de instalación</source>
         <translation>View installation options</translation>
     </message>
