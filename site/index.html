@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Omnia Game Suite</title>
+<meta name="description" content="Omnia reúne tus juegos y ports de Linux en una biblioteca: Desktop para ratón y teclado, Big Mode para el mando.">
+<meta name="theme-color" content="#070B12">
+<meta property="og:title" content="Omnia Game Suite">
+<meta property="og:description" content="Todos tus juegos de Linux en un solo lugar: Steam, Epic, GOG, Amazon, Ubisoft, EA, ports y ROMs.">
+<meta property="og:image" content="https://wasav1.github.io/omnia-launcher/img/bigmode-inicio-es.webp">
+<meta property="og:url" content="https://wasav1.github.io/omnia-launcher/">
+<link rel="icon" href="img/omnia-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="brand" href="#inicio"><img src="img/omnia-icon.svg" alt="" width="30" height="30"> Omnia</a>
+  <nav>
+    <a href="#modos"><span lang="es">Cómo se usa</span><span lang="en">How it works</span></a>
+    <a href="#funciones"><span lang="es">Funciones</span><span lang="en">Features</span></a>
+    <a href="#galeria"><span lang="es">Capturas</span><span lang="en">Screenshots</span></a>
+    <a href="#instalar"><span lang="es">Instalar</span><span lang="en">Install</span></a>
+  </nav>
+  <button class="lang" id="lang" type="button" aria-label="Cambiar idioma / Change language"><span lang="es">English</span><span lang="en">Español</span></button>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="hero-text">
+      <p class="eyebrow">Omnia Game Suite · v0.4.0</p>
+      <h1><span lang="es">Todos tus juegos de Linux, en un solo lugar.</span><span lang="en">All your Linux games, in one place.</span></h1>
+      <p class="lead">
+        <span lang="es">Steam, Epic, GOG, Amazon, Ubisoft, EA, ports y tus ROMs en una sola biblioteca. Juega con ratón y teclado en Desktop, o desde el sofá con el mando en Big Mode.</span>
+        <span lang="en">Steam, Epic, GOG, Amazon, Ubisoft, EA, ports and your own ROMs in one library. Play with mouse and keyboard in Desktop, or from the couch with a controller in Big Mode.</span>
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/wasav1/omnia-launcher/releases/latest"><span lang="es">Descargar</span><span lang="en">Download</span></a>
+        <a class="btn" href="https://github.com/wasav1/omnia-launcher"><span lang="es">Ver el código</span><span lang="en">View the code</span></a>
+      </div>
+      <p class="note"><span lang="es">Para Hyprland en Arch Linux y derivados de 64 bits, como CachyOS. Gratis y de código abierto (GPL-3.0).</span><span lang="en">For Hyprland on 64-bit Arch Linux and derivatives such as CachyOS. Free and open source (GPL-3.0).</span></p>
+    </div>
+    <figure class="hero-shot">
+      <img data-shot="bienvenida-cometa" alt="" width="1600" height="900">
+    </figure>
+  </section>
+
+  <section class="modes" id="modos">
+    <h2><span lang="es">Dos formas de jugar, la misma biblioteca</span><span lang="en">Two ways to play, one library</span></h2>
+    <div class="mode">
+      <div class="mode-text">
+        <h3>Desktop</h3>
+        <p><span lang="es">Para el escritorio, con ratón y teclado. Inicio con las novedades y ofertas de tus tiendas, la biblioteca junto al catálogo de ports, y la ficha de cada juego con su arte, partidas y estadísticas.</span>
+           <span lang="en">For the desktop, with mouse and keyboard. A home page with news and deals from your stores, your library next to the port catalog, and a page for each game with its artwork, saves and statistics.</span></p>
+      </div>
+      <img data-shot="desktop-biblioteca" alt="" width="1600" height="950" loading="lazy">
+    </div>
+    <div class="mode reverse">
+      <div class="mode-text">
+        <h3>Big Mode</h3>
+        <p><span lang="es">A pantalla completa y pensado para el mando, como en una consola: estantería de portadas, Menú rápido con volumen, perfil de energía y límite de FPS, y una bienvenida animada al encenderlo.</span>
+           <span lang="en">Full screen and built for a controller, like a console: a cover shelf, a Quick menu with volume, power profile and FPS limit, and an animated welcome when it starts.</span></p>
+      </div>
+      <img data-shot="bigmode-biblioteca" alt="" width="1600" height="900" loading="lazy">
+    </div>
+  </section>
+
+  <section class="features" id="funciones">
+    <h2><span lang="es">Lo que puedes hacer</span><span lang="en">What you can do</span></h2>
+    <div class="grid">
+      <article>
+        <h3><span lang="es">Una biblioteca para todo</span><span lang="en">One library for everything</span></h3>
+        <p><span lang="es">Detecta Steam, Heroic y Lutris, conecta tus cuentas de Epic, GOG, Amazon, Ubisoft y EA, y junta todo con tus ports y emuladores.</span><span lang="en">Detects Steam, Heroic and Lutris, connects your Epic, GOG, Amazon, Ubisoft and EA accounts, and brings it all together with your ports and emulators.</span></p>
+      </article>
+      <article>
+        <h3><span lang="es">Añadir por carpeta</span><span lang="en">Add by folder</span></h3>
+        <p><span lang="es">Elige una carpeta y Omnia reconoce lo que hay dentro: ports, juegos de PC, ROMs y volcados. Marca varios y añádelos de una vez.</span><span lang="en">Pick a folder and Omnia recognizes what’s inside: ports, PC games, ROMs and dumps. Check several and add them all at once.</span></p>
+      </article>
+      <article>
+        <h3><span lang="es">Catálogo de ports</span><span lang="en">Port catalog</span></h3>
+        <p><span lang="es">Instala ports nativos de Linux desde Omnia, con su ficha, licencia y progreso en Descargas. Necesitas tu propia copia del juego.</span><span lang="en">Install native Linux ports from Omnia, with their page, license and progress in Downloads. You need your own copy of the game.</span></p>
+      </article>
+      <article>
+        <h3><span lang="es">Arte y fichas automáticas</span><span lang="en">Automatic art and details</span></h3>
+        <p><span lang="es">Portadas, fondos, logos y descripciones aparecen solos, también para juegos con nombres distintos («GOTY», «Remastered»…). Puedes cambiarlos cuando quieras.</span><span lang="en">Covers, backgrounds, logos and descriptions show up on their own, even for games with different names (“GOTY”, “Remastered”…). Change them any time.</span></p>
+      </article>
+      <article>
+        <h3><span lang="es">Ofertas en tu moneda</span><span lang="en">Deals in your currency</span></h3>
+        <p><span lang="es">Juegos gratis, ofertas y lanzamientos de Steam, Epic y GOG. Steam con el precio de tu país; el resto convertido con el cambio del día.</span><span lang="en">Free games, deals and releases from Steam, Epic and GOG. Steam with your country’s price; the rest converted at today’s rate.</span></p>
+      </article>
+      <article>
+        <h3><span lang="es">Modo juego</span><span lang="en">Game mode</span></h3>
+        <p><span lang="es">Al jugar, pausa las descargas y aplica el perfil de energía que elijas, como «Ahorro de energía» para bajar la temperatura. Compatible con GameMode y MangoHud.</span><span lang="en">While you play, it pauses downloads and applies the power profile you choose, like “Power saver” to keep temperatures down. Works with GameMode and MangoHud.</span></p>
+      </article>
+      <article>
+        <h3><span lang="es">Panel rápido de Dux</span><span lang="en">Dux quick panel</span></h3>
+        <p><span lang="es">Desde la barra de Dux: busca, lanza un juego, marca favoritos y sigue tus descargas sin abrir la app.</span><span lang="en">From the Dux bar: search, launch a game, mark favorites and follow your downloads without opening the app.</span></p>
+      </article>
+      <article>
+        <h3><span lang="es">Tu privacidad</span><span lang="en">Your privacy</span></h3>
+        <p><span lang="es">Inicias sesión en la página oficial de cada tienda: Omnia nunca ve tus contraseñas. Tu biblioteca vive en tu equipo. Omnia no distribuye ROMs.</span><span lang="en">You sign in on each store’s official page: Omnia never sees your passwords. Your library lives on your computer. Omnia does not distribute ROMs.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="gallery" id="galeria">
+    <h2><span lang="es">Capturas</span><span lang="en">Screenshots</span></h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="on" data-tab="desktop">Desktop</button>
+      <button type="button" role="tab" data-tab="bigmode">Big Mode</button>
+    </div>
+    <div class="shots" data-panel="desktop">
+      <figure><img data-shot="desktop-inicio" alt="" width="1600" height="950" loading="lazy"><figcaption><span lang="es">Inicio con las novedades de tus tiendas</span><span lang="en">Home with news from your stores</span></figcaption></figure>
+      <figure><img data-shot="desktop-biblioteca" alt="" width="1600" height="950" loading="lazy"><figcaption><span lang="es">Biblioteca, catálogo y ficha del juego</span><span lang="en">Library, catalog and game page</span></figcaption></figure>
+      <figure><img data-shot="desktop-ajustes" alt="" width="1600" height="950" loading="lazy"><figcaption><span lang="es">Juegos y rendimiento</span><span lang="en">Games and performance</span></figcaption></figure>
+    </div>
+    <div class="shots" data-panel="bigmode" hidden>
+      <figure><img data-shot="bigmode-inicio" alt="" width="1600" height="900" loading="lazy"><figcaption><span lang="es">Inicio de Big Mode</span><span lang="en">Big Mode home</span></figcaption></figure>
+      <figure><img data-shot="bigmode-catalogo" alt="" width="1600" height="900" loading="lazy"><figcaption><span lang="es">Catálogo de ports para el mando</span><span lang="en">Port catalog for the controller</span></figcaption></figure>
+      <figure><img data-shot="bienvenida-logo" alt="" width="1600" height="900" loading="lazy"><figcaption><span lang="es">La bienvenida al abrir Big Mode</span><span lang="en">The welcome when Big Mode opens</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="install" id="instalar">
+    <h2><span lang="es">Instalar en tres pasos</span><span lang="en">Install in three steps</span></h2>
+    <ol>
+      <li><strong><span lang="es">Descarga el instalador</span><span lang="en">Download the installer</span></strong>
+        <span lang="es">El <code>.run</code> o el <code>.AppImage</code> de la última versión en GitHub.</span><span lang="en">The latest <code>.run</code> or <code>.AppImage</code> from GitHub.</span></li>
+      <li><strong><span lang="es">Ábrelo en tu sesión de Hyprland</span><span lang="en">Open it in your Hyprland session</span></strong>
+        <span lang="es">Dale permiso de ejecución y ábrelo. El asistente revisa tu equipo y detecta una instalación anterior.</span><span lang="en">Make it executable and open it. The wizard checks your system and detects a previous installation.</span>
+        <pre><code>chmod +x Omnia-Game-Suite-*.run
+./Omnia-Game-Suite-*.run</code></pre></li>
+      <li><strong><span lang="es">Elige tus carpetas y listo</span><span lang="en">Choose your folders and you’re done</span></strong>
+        <span lang="es">Conecta tus tiendas al terminar o más tarde en Ajustes. Las actualizaciones llegan desde la propia app.</span><span lang="en">Connect your stores at the end or later in Settings. Updates arrive from the app itself.</span></li>
+    </ol>
+    <a class="btn primary" href="https://github.com/wasav1/omnia-launcher/releases/latest"><span lang="es">Ir a las descargas</span><span lang="en">Go to downloads</span></a>
+  </section>
+</main>
+
+<footer>
+  <img src="img/omnia-icon.svg" alt="" width="24" height="24">
+  <p><span lang="es">Omnia Game Suite es software libre bajo la licencia GPL-3.0.</span><span lang="en">Omnia Game Suite is free software under the GPL-3.0 license.</span>
+     <a href="https://github.com/wasav1/omnia-launcher">GitHub</a> ·
+     <a href="https://github.com/wasav1/omnia-launcher/issues"><span lang="es">Reportar un problema</span><span lang="en">Report a problem</span></a></p>
+  <p class="small"><span lang="es">Steam, Epic Games, GOG, Amazon Games, Ubisoft Connect, EA y los juegos mostrados son marcas de sus dueños. Omnia no está afiliado a ellos.</span><span lang="en">Steam, Epic Games, GOG, Amazon Games, Ubisoft Connect, EA and the games shown are trademarks of their owners. Omnia is not affiliated with them.</span></p>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

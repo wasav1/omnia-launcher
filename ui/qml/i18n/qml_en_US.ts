@@ -4496,21 +4496,25 @@
         <source>Bienvenido de nuevo</source>
         <translation>Welcome back</translation>
     </message>
-    <message numerus="yes">
-        <location line="+8"/>
-        <source>%n juego(s)</source>
-        <translation>
-            <numerusform>%n game</numerusform>
-            <numerusform>%n games</numerusform>
-        </translation>
+    <message>
+        <location line="+9"/>
+        <source>1 juego</source>
+        <translation>1 game</translation>
     </message>
-    <message numerus="yes">
+    <message>
         <location line="+0"/>
-        <source>%n actualización(es)</source>
-        <translation>
-            <numerusform>%n update</numerusform>
-            <numerusform>%n updates</numerusform>
-        </translation>
+        <source>%1 juegos</source>
+        <translation>%1 games</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>1 actualización</source>
+        <translation>1 update</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 actualizaciones</source>
+        <translation>%1 updates</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4669,7 +4673,7 @@
         <translation>No telemetry data</translation>
     </message>
     <message>
-        <location filename="../OmniaLibraryHero.qml" line="+115"/>
+        <location filename="../OmniaLibraryHero.qml" line="+114"/>
         <source>En ejecución</source>
         <translation>Running</translation>
     </message>

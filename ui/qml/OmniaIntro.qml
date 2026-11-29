@@ -227,7 +227,9 @@ Item {
                 readonly property var games: (intro.api.games || []).filter(function(g) { return !g.hidden })
                 readonly property int updates: games.filter(function(g) { return !!g.updateAvailable }).length
                 readonly property var fam: ({ xbox: "Xbox", ps: "PlayStation", "switch": "Switch", deck: "Steam Deck" })
-                text: [qsTr("%n juego(s)", "", games.length), updates > 0 ? qsTr("%n actualización(es)", "", updates) : "",
+                // plurales explícitos: «%n juego(s)» solo se resolvía en inglés y en español salía «11 juego(s)»
+                text: [games.length === 1 ? qsTr("1 juego") : qsTr("%1 juegos").arg(games.length),
+                       updates === 1 ? qsTr("1 actualización") : updates > 1 ? qsTr("%1 actualizaciones").arg(updates) : "",
                        intro.api.padOn ? ((fam[intro.api.padFamily] || qsTr("Mando")) + (intro.api.padBattery && intro.api.padBattery.level !== undefined ? " " + qsTr("al %1 %").arg(intro.api.padBattery.level) : "")) : ""]
                       .filter(function(x) { return x }).join("  ·  ")
                 color: "#A9BDD3"; font.family: intro.host.uiFont; font.pixelSize: 22 * intro.u
