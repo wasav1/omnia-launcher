@@ -77,6 +77,14 @@ class BmSettingsApiTests(unittest.TestCase):
         with self.assertRaises(ApiError):
             self.api.settings_intro({"_body": {"enabled": 1}})
 
+    def test_tips_setting(self):
+        self.assertFalse(self.api.settings({})["tips_seen"])                 # sin marcar: salen la primera vez
+        self.assertEqual(self.api.settings_tips({"_body": {"seen": True}}), {"ok": True, "tips_seen": True})
+        self.assertTrue(self.api.settings({})["tips_seen"])
+        self.assertEqual(self.api.settings_tips({"_body": {"seen": False}})["tips_seen"], False)
+        with self.assertRaises(ApiError):
+            self.api.settings_tips({"_body": {"seen": "si"}})
+
     def test_audio_devices_and_level(self):
         self.api.pactl_run = FakeIO()
         data = self.api.audio_devices({})

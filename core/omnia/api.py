@@ -134,6 +134,7 @@ class Api:
             "/settings/mangohud": ("POST", True, self.settings_mangohud),
             "/settings/sounds": ("POST", True, self.settings_sounds),
             "/settings/intro": ("POST", True, self.settings_intro),
+            "/settings/tips": ("POST", True, self.settings_tips),
             "/settings/profile": ("POST", True, self.settings_profile),
             "/audio/devices": ("GET", True, self.audio_devices),
             "/audio/input/set": ("POST", True, self.audio_input_set),
@@ -481,7 +482,8 @@ class Api:
                 "mangohud": cfg.get("mangohud_enabled", False) is True, "mangohud_installed": bool(shutil.which("mangohud")),
                 "ui_sounds": cfg.get("ui_sounds", True) is not False, "ui_sound_volume": self._sound_volume(cfg),
                 "ui_sound_pack": self._sound_pack(cfg), "ui_sound_packs": sounds.packs(),
-                "intro_enabled": cfg.get("intro_enabled", True) is not False, "user_name": self._display_name(cfg),
+                "intro_enabled": cfg.get("intro_enabled", True) is not False, "tips_seen": cfg.get("tips_seen", False) is True,
+                "user_name": self._display_name(cfg),
                 "display_name": self._clean_name(cfg.get("display_name"))}
 
     def settings_language(self, q):
@@ -615,6 +617,14 @@ class Api:
             raise ApiError(400, "enabled debe ser verdadero o falso.")
         self._update_config(intro_enabled=body["enabled"])
         return {"ok": True, "intro_enabled": body["enabled"]}
+
+    def settings_tips(self, q):
+        """Consejos de Big Mode tras la bienvenida: `seen` true los da por vistos; false hace que vuelvan a salir."""
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        if not isinstance(body.get("seen"), bool):
+            raise ApiError(400, "seen debe ser verdadero o falso.")
+        self._update_config(tips_seen=body["seen"])
+        return {"ok": True, "tips_seen": body["seen"]}
 
     # --- audio: salida y micrófono con volumen y silencio ---
     def audio_devices(self, q):

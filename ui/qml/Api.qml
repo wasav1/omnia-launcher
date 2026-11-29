@@ -59,6 +59,7 @@ QtObject {
     property string uiSoundPack: "omnia"
     property var uiSoundPacks: []
     property bool introEnabled: true        // animación de bienvenida de Big Mode
+    property bool tipsSeen: true            // consejos de Big Mode ya vistos (true hasta leer los ajustes: no salen sin saberlo)
     property string userName: ""          // a quién saluda la bienvenida (elegido o el del sistema)
     property string displayName: ""        // el elegido en Ajustes (vacío = el del sistema)
     property bool prefsLoaded: false        // ya se leyeron los ajustes del núcleo
@@ -312,6 +313,7 @@ QtObject {
                 api.uiSoundPack = body.ui_sound_pack || "omnia"
                 api.uiSoundPacks = body.ui_sound_packs || []
                 api.introEnabled = body.intro_enabled !== false
+                api.tipsSeen = body.tips_seen === true
                 api.userName = body.user_name || ""
                 api.displayName = body.display_name || ""
                 api.prefsLoaded = true
@@ -612,6 +614,12 @@ QtObject {
             if (status === 200) { api.userName = body.user_name || ""; api.displayName = body.display_name || "" }
             if (done) done(status, body)
         }, {display_name: name})
+    }
+    function setTipsSeen(seen, done) {
+        call("POST", "/settings/tips", function(status, body) {
+            if (status === 200) api.tipsSeen = body.tips_seen === true
+            if (done) done(status, body)
+        }, {seen: seen})
     }
     function setIntro(enabled, done) {
         call("POST", "/settings/intro", function(status, body) {

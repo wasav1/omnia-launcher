@@ -76,11 +76,20 @@ Item {
     readonly property alias shelfView: shelf        // para pruebas
     readonly property alias sfx: sfx
     readonly property alias introView: intro
+    readonly property alias tipsView: tips
+    property bool tipsShown: false
     readonly property alias settingsView: settings
     property bool introShown: false
     property var kbCallback: null
     property var kbClosed: null
     function playIntro() { intro.start() }
+    function showTips() { tipsShown = true; tips.start() }        // Ajustes → «Ver los consejos otra vez»
+    // Consejos tras la bienvenida: solo la primera vez y no al abrir Big Mode para un juego o las descargas.
+    function maybeTips() {
+        if (tipsShown || intro.active || !api.prefsLoaded || api.tipsSeen || api.arg("--game", "") || api.arg("--downloads", "")) return
+        tipsShown = true
+        tips.start()
+    }
     function lastFocus() {
         if (page === "settings") settings.forceActiveFocus()
         else lib.forceActiveFocus()
@@ -104,6 +113,7 @@ Item {
         if (introShown || !api.prefsLoaded) return
         if (!api.introEnabled || api.arg("--game", "") || api.arg("--downloads", "")) {
             introShown = true
+            maybeTips()
             return
         }
         if (!useFallback && api.revision < 0) {
@@ -159,7 +169,7 @@ Item {
         api: lib.api
         surface: "big-mode"
         activeSurface: lib.visible
-        interactionBlocked: intro.active || lib.exitConfirmOpen || vkb.open || ctxMenu.open
+        interactionBlocked: intro.active || tips.active || lib.exitConfirmOpen || vkb.open || ctxMenu.open
         uiScale: lib.s
     }
     function openAddGame() { mainNavIndex = -1; addImportPath = ""; addOpen = true }
@@ -575,6 +585,7 @@ Item {
             mouseIdle.stop()                              // al usar el mando, el ratón vuelve a dormirse
 
             if (intro.active) { intro.skip(); return }
+            if (tips.active) { tips.next(); return }
             if (suiteNotice.pad(k)) return
             // Start abre y cierra el Menú rápido en todo Big Mode (el botón Guía queda libre para el sistema).
             if (quickMenu.open) { lib.padSound(k === "START" ? "B" : k); quickMenu.pad(k); return }
@@ -638,6 +649,7 @@ Item {
     }
     Keys.onPressed: function(e) {
         if (intro.active) { intro.skip(); e.accepted = true; return }
+        if (tips.active) { if (!e.isAutoRepeat) tips.next(); e.accepted = true; return }
         if (suiteNotice.opened) {
             e.accepted = suiteNotice.pad(e.key === Qt.Key_Left ? "l" : e.key === Qt.Key_Right ? "r"
                 : e.key === Qt.Key_Escape ? "B" : e.key === Qt.Key_Return || e.key === Qt.Key_Enter ? "A" : "")
@@ -828,7 +840,7 @@ Item {
             bottom: lib.footerVisible ? footer.top : parent.bottom
             margins: lib.s * 48; bottomMargin: lib.footerVisible ? lib.s * 23 : lib.s * 12
         }
-        visible: !!current && !intro.active && !ctxMenu.open && !vkb.open && !portDialog.open && !lib.addOpen
+        visible: !!current && !intro.active && !tips.active && !ctxMenu.open && !vkb.open && !portDialog.open && !lib.addOpen
         jobs: lib.dlJobs
         uiScale: lib.s * 1.30
         ink: lib.ink
@@ -1177,16 +1189,18 @@ Item {
     // ================= sonidos y bienvenida =================
     OmniaSounds { id: sfx; api: lib.api; muted: lib.api.gameRunning || lib.api.covered }
     OmniaIntro { id: intro; anchors.fill: parent; host: lib }
+    OmniaTips { id: tips; anchors.fill: parent; host: lib }
+    Connections { target: intro; function onActiveChanged() { if (!intro.active) lib.maybeTips() } }
     Connections {
         target: lib.api
-        function onPrefsLoadedChanged() { lib.maybeIntro(false) }
+        function onPrefsLoadedChanged() { lib.maybeIntro(false); if (lib.introShown) lib.maybeTips() }
         function onRevisionChanged() { lib.maybeIntro(false) }
     }
     Timer { interval: 60; running: true; onTriggered: lib.maybeIntro(false) }
     Timer { id: introFallback; interval: 450; onTriggered: lib.maybeIntro(true) }
     property bool padSoundsArmed: false
     Timer { interval: 4000; running: true; onTriggered: lib.padSoundsArmed = true }
-    Connections { target: lib.api; function onPadOnChanged() { if (lib.padSoundsArmed && !intro.active) sfx.play(lib.api.padOn ? "pad-on" : "pad-off") } }
+    Connections { target: lib.api; function onPadOnChanged() { if (lib.padSoundsArmed && !intro.active && !tips.active) sfx.play(lib.api.padOn ? "pad-on" : "pad-off") } }
 
     // Capa sobre todo Big Mode mientras el ratón duerme: recibe el hover (así nada queda resaltado bajo el puntero oculto)
     // y despierta el ratón al moverlo, sin dejar pasar ese primer movimiento ni clic.

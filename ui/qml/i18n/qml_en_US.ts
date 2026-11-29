@@ -232,7 +232,7 @@
 <context>
     <name>Api</name>
     <message>
-        <location filename="../Api.qml" line="+431"/>
+        <location filename="../Api.qml" line="+434"/>
         <source>Lanzando %1…</source>
         <translation>Launching %1…</translation>
     </message>
@@ -275,7 +275,7 @@
         <translation>No change</translation>
     </message>
     <message>
-        <location line="+97"/>
+        <location line="+103"/>
         <source>No se pudo ejecutar la acción</source>
         <translation>Could not perform the action</translation>
     </message>
@@ -420,7 +420,7 @@
         <translation>Search the catalog · Enter searches online</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+95"/>
         <source>Todas las consolas</source>
         <translation>All consoles</translation>
     </message>
@@ -430,7 +430,7 @@
         <translation>Mobile</translation>
     </message>
     <message>
-        <location line="+69"/>
+        <location line="+28"/>
         <source>Cancelar vínculo</source>
         <translation>Cancel linking</translation>
     </message>
@@ -3022,7 +3022,7 @@
 <context>
     <name>OmniaBigSettings</name>
     <message>
-        <location filename="../OmniaBigSettings.qml" line="+368"/>
+        <location filename="../OmniaBigSettings.qml" line="+370"/>
         <location line="+183"/>
         <source>Volver</source>
         <translation>Back</translation>
@@ -3033,7 +3033,7 @@
         <translation>Settings</translation>
     </message>
     <message>
-        <location line="-331"/>
+        <location line="-333"/>
         <source>Aplicación</source>
         <translation>Application</translation>
     </message>
@@ -3048,7 +3048,7 @@
         <translation>Omnia will display text in the selected language.</translation>
     </message>
     <message>
-        <location line="+502"/>
+        <location line="+504"/>
         <source>Mover y ajustar</source>
         <translation>Move and adjust</translation>
     </message>
@@ -3063,17 +3063,17 @@
         <translation>Change category</translation>
     </message>
     <message>
-        <location line="-504"/>
+        <location line="-506"/>
         <source>Español</source>
         <translation>Spanish</translation>
     </message>
     <message>
-        <location line="+175"/>
+        <location line="+176"/>
         <source>Idioma guardado.</source>
         <translation>Language saved.</translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-157"/>
         <source>Biblioteca</source>
         <translation>Library</translation>
     </message>
@@ -3093,7 +3093,7 @@
         <translation>Scan for games</translation>
     </message>
     <message>
-        <location line="+217"/>
+        <location line="+218"/>
         <source>Biblioteca actualizada.</source>
         <translation>Library updated.</translation>
     </message>
@@ -3103,7 +3103,7 @@
         <translation>Could not update the library.</translation>
     </message>
     <message>
-        <location line="-256"/>
+        <location line="-257"/>
         <source>General</source>
         <translation>General</translation>
     </message>
@@ -3129,12 +3129,12 @@
     </message>
     <message>
         <location line="+0"/>
-        <location line="+106"/>
+        <location line="+107"/>
         <source>Cuentas de tiendas</source>
         <translation>Store accounts</translation>
     </message>
     <message>
-        <location line="-105"/>
+        <location line="-106"/>
         <source>Automático</source>
         <translation>Automatic</translation>
     </message>
@@ -3253,13 +3253,13 @@
     <message>
         <location line="+0"/>
         <location line="+11"/>
-        <location line="+41"/>
+        <location line="+42"/>
         <location line="+7"/>
         <source>Cambiar</source>
         <translation>Change</translation>
     </message>
     <message>
-        <location line="-56"/>
+        <location line="-57"/>
         <source>Sonidos de la interfaz</source>
         <translation>Interface sounds</translation>
     </message>
@@ -3347,6 +3347,21 @@
         <location line="+0"/>
         <source>Reproducir</source>
         <translation>Play</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ver los consejos otra vez</source>
+        <translation>Show the tips again</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Los consejos de botones que salen después de la bienvenida la primera vez.</source>
+        <translation>The button tips shown after the welcome the first time.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Ver</source>
+        <translation>Show</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -3705,7 +3720,7 @@
         <translation>Name saved.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+14"/>
         <source>Application ID guardado.</source>
         <translation>Application ID saved.</translation>
     </message>
@@ -4580,12 +4595,12 @@
 <context>
     <name>OmniaLibrary</name>
     <message>
-        <location filename="../OmniaLibrary.qml" line="+876"/>
+        <location filename="../OmniaLibrary.qml" line="+888"/>
         <source>Desplazar ficha · Cambiar acción</source>
         <translation>Scroll details · Change action</translation>
     </message>
     <message>
-        <location line="-432"/>
+        <location line="-434"/>
         <source>Nintendo 64</source>
         <translation>Nintendo 64</translation>
     </message>
@@ -4696,7 +4711,7 @@
         <translation>Search games…</translation>
     </message>
     <message>
-        <location filename="../OmniaLibrary.qml" line="+977"/>
+        <location filename="../OmniaLibrary.qml" line="+979"/>
         <source>Cerrar Big Mode</source>
         <translation>Close Big Mode</translation>
     </message>
@@ -4809,7 +4824,7 @@
         <translation>Retry</translation>
     </message>
     <message>
-        <location line="-945"/>
+        <location line="-948"/>
         <source>Carpeta de instalación guardada.</source>
         <translation>Installation folder saved.</translation>
     </message>
@@ -4819,7 +4834,7 @@
         <translation>Could not save the folder.</translation>
     </message>
     <message>
-        <location line="+128"/>
+        <location line="+129"/>
         <source>Actualizado: %1</source>
         <translation>Updated: %1</translation>
     </message>
@@ -4829,7 +4844,7 @@
         <translation>Installed: %1</translation>
     </message>
     <message>
-        <location line="+610"/>
+        <location line="+612"/>
         <source>Descargas en la barra</source>
         <translation>Downloads in the top bar</translation>
     </message>
@@ -4944,8 +4959,8 @@
         <translation>Search</translation>
     </message>
     <message>
-        <location line="-712"/>
-        <location line="+713"/>
+        <location line="-714"/>
+        <location line="+715"/>
         <source>Descargas</source>
         <translation>Downloads</translation>
     </message>
@@ -4970,19 +4985,19 @@
         <translation>You&apos;ll return to the desktop. Do you want to close Big Mode?</translation>
     </message>
     <message>
-        <location line="-840"/>
+        <location line="-842"/>
         <source>Desinstalar juego</source>
         <translation>Uninstall game</translation>
     </message>
     <message>
         <location line="-1"/>
         <location line="+11"/>
-        <location line="+835"/>
+        <location line="+837"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-849"/>
+        <location line="-851"/>
         <source>Desinstalar %1</source>
         <translation>Uninstall %1</translation>
     </message>
@@ -5023,7 +5038,7 @@
 <context>
     <name>OmniaManager</name>
     <message>
-        <location filename="../OmniaManager.qml" line="+152"/>
+        <location filename="../OmniaManager.qml" line="+157"/>
         <source>No se pudo cargar el catálogo.</source>
         <translation>Could not load the catalog.</translation>
     </message>
@@ -5322,7 +5337,7 @@
         <translation>Could not remove the catalog link.</translation>
     </message>
     <message>
-        <location line="-203"/>
+        <location line="-205"/>
         <source>Todas</source>
         <translation>All</translation>
     </message>
@@ -5333,12 +5348,12 @@
     </message>
     <message>
         <location line="+12"/>
-        <location line="+255"/>
+        <location line="+257"/>
         <source>Omnia · ports</source>
         <translation>Omnia · ports</translation>
     </message>
     <message>
-        <location line="-251"/>
+        <location line="-253"/>
         <source>En biblioteca</source>
         <translation>In library</translation>
     </message>
@@ -5348,7 +5363,7 @@
         <translation>Available to install</translation>
     </message>
     <message>
-        <location line="+300"/>
+        <location line="+302"/>
         <source>Actualizado: %1</source>
         <translation>Updated: %1</translation>
     </message>
@@ -6153,6 +6168,99 @@ The SHA-256 is verified and the update is applied to the current folder. Your sa
         <location line="+0"/>
         <source>Clic en una opción · Esc cancelar</source>
         <translation>Click an option · Esc cancel</translation>
+    </message>
+</context>
+<context>
+    <name>OmniaTips</name>
+    <message>
+        <location filename="../OmniaTips.qml" line="+23"/>
+        <source>Te damos la bienvenida a Big Mode</source>
+        <translation>Welcome to Big Mode</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Antes de jugar, mira estos consejos rápidos para moverte por Omnia.</source>
+        <translation>Before you play, take a look at these quick tips for getting around Omnia.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Menú rápido</source>
+        <translation>Quick menu</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Volumen, rendimiento, ajustes, ir al escritorio, suspender y apagar, desde cualquier pantalla.</source>
+        <translation>Volume, performance, settings, go to desktop, sleep and power off, from any screen.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Abre y cierra el Menú rápido</source>
+        <translation>Opens and closes the Quick menu</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Moverte por Omnia</source>
+        <translation>Getting around Omnia</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Con estos botones llegas a todo lo demás.</source>
+        <translation>These buttons take you everywhere else.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Barra superior: Inicio, Biblioteca, Catálogo y Descargas</source>
+        <translation>Top bar: Home, Library, Catalog and Downloads</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cambia el filtro de la Biblioteca</source>
+        <translation>Changes the Library filter</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Opciones del juego elegido</source>
+        <translation>Options for the selected game</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Vuelve atrás</source>
+        <translation>Goes back</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¡Que te diviertas!</source>
+        <translation>Have fun!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Para volver al escritorio, abre el Menú rápido y elige «Ir al escritorio».</source>
+        <translation>To return to the desktop, open the Quick menu and choose “Go to desktop”.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El botón central del mando te trae de vuelta a Big Mode</source>
+        <translation>The controller&apos;s center button brings you back to Big Mode</translation>
+    </message>
+    <message>
+        <location line="+123"/>
+        <source>Pulsa cualquier botón para continuar</source>
+        <translation>Press any button to continue</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pulsa cualquier tecla o haz clic para continuar</source>
+        <translation>Press any key or click to continue</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pulsa cualquier botón para empezar</source>
+        <translation>Press any button to start</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pulsa cualquier tecla o haz clic para empezar</source>
+        <translation>Press any key or click to start</translation>
     </message>
 </context>
 <context>
