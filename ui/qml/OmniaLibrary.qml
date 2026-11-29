@@ -1209,6 +1209,9 @@ Item {
         anchors.fill: parent
         z: 100000
         enabled: lib.pointerAsleep
+        // Qt aplica el cursorShape de un MouseArea aunque esté desactivado: sin `visible`, el cursor vacío se quedaba
+        // siempre (sin mando no se veía nunca y con mando no volvía al mover el ratón).
+        visible: lib.pointerAsleep
         hoverEnabled: true
         acceptedButtons: Qt.AllButtons
         cursorShape: Qt.BlankCursor

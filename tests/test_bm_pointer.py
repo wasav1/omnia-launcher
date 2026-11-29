@@ -14,6 +14,15 @@ class Pointer(unittest.TestCase):
     def test_shield_follows_the_sleeping_pointer(self):
         self.assertIn("enabled: lib.pointerAsleep", QML)
 
+    def test_blank_cursor_only_while_the_pointer_sleeps(self):
+        # Un MouseArea desactivado sigue imponiendo su cursorShape: la capa con el cursor vacío debe ocultarse.
+        shield = QML[QML.index("id: mouseShield"):]
+        shield = shield[:shield.index("onEnabledChanged")]
+        self.assertIn("cursorShape: Qt.BlankCursor", shield)
+        self.assertIn("visible: lib.pointerAsleep", shield)
+        blanks = [l for l in QML.splitlines() if "Qt.BlankCursor" in l]
+        self.assertEqual(len(blanks), 1, blanks)          # ningún otro elemento deja el cursor vacío
+
 
 class StoreLogos(unittest.TestCase):
     def test_ubisoft_and_ea_logos_are_white_paths(self):
