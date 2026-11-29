@@ -2,7 +2,7 @@
 
 <img src="assets/branding/omnia-game-suite.svg" alt="Omnia Game Suite" width="360">
 
-[Español](#español) · [English](#english) · [Capturas / Screenshots](#capturas--screenshots) · [Releases](https://github.com/wasav1/omnia-launcher/releases)
+[Web](https://wasav1.github.io/omnia-launcher/) · [Español](#español) · [English](#english) · [Capturas / Screenshots](#capturas--screenshots) · [Releases](https://github.com/wasav1/omnia-launcher/releases)
 
 ## Español
 
