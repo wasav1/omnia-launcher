@@ -20,8 +20,10 @@ from .store import load_json, write_json_atomic
 
 log = logging.getLogger("omnia")
 
-DEFAULTS = {"enabled": True, "profile": "performance",
+DEFAULTS = {"enabled": True, "profile": "performance", "feral": True,
             "freeze": ["qbittorrent", "transmission-gtk", "transmission-qt", "deluge", "deluged", "aria2c"]}
+# Perfiles que power-profiles-daemon deja retener mientras se juega («equilibrado» es el estado normal); "" = sin cambios.
+PROFILES = ("", "power-saver", "performance")
 START_AFTER, END_AFTER = 2, 3          # sondeos seguidos (cada ~2 s) antes de entrar o salir: evita parpadeos de lanzadores
 
 
@@ -29,6 +31,9 @@ def settings(cfg: dict) -> dict:
     gm = cfg.get("game_mode") if isinstance(cfg.get("game_mode"), dict) else {}
     out = {**DEFAULTS, **{k: v for k, v in gm.items() if k in DEFAULTS}}
     out["freeze"] = [str(x) for x in out["freeze"]] if isinstance(out["freeze"], list) else DEFAULTS["freeze"]
+    if out["profile"] not in PROFILES:
+        out["profile"] = DEFAULTS["profile"]
+    out["enabled"], out["feral"] = out["enabled"] is not False, out["feral"] is not False
     return out
 
 
@@ -137,6 +142,17 @@ class GameMode:
         return {"enabled": self.cfg["enabled"], "active": self.active, "games": self.games,
                 "frozen": self.frozen, "profile": self.cfg["profile"] if self.held else ""}
 
+    def configure(self, cfg: dict) -> None:
+        """Aplica los ajustes nuevos al momento: con un juego abierto, cambia el perfil retenido o sale del modo juego."""
+        old, self.cfg = self.cfg, settings(cfg)
+        if not self.active:
+            return
+        if not self.cfg["enabled"]:
+            self._stop()
+        elif self.cfg["profile"] != old["profile"]:
+            self.power.release()
+            self.held = bool(self.cfg["profile"]) and self.power.hold(self.cfg["profile"])
+
     def update(self, running: list) -> bool:
         """Se llama cada pocos segundos con los nombres de los juegos en marcha. Devuelve True si cambió el estado."""
         if not self.cfg["enabled"]:
@@ -161,7 +177,7 @@ class GameMode:
         except Exception:
             log.exception("modo juego: fallo al congelar procesos")
             self.freezer.resume()
-        self.held = self.power.hold(self.cfg["profile"])
+        self.held = bool(self.cfg["profile"]) and self.power.hold(self.cfg["profile"])
         self.say("modo juego activado (%s): %d procesos congelados, perfil %s", ", ".join(self.games), self.frozen,
                  self.cfg["profile"] if self.held else "sin cambios")
 

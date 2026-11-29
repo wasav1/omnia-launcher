@@ -21,8 +21,10 @@ from . import (
     apps,
     art,
     audio_out,
+    currency,
     executable_identity,
     fsbrowse,
+    gamemode,
     importer,
     launcher,
     library_metadata,
@@ -34,11 +36,13 @@ from . import (
     pad,
     port_catalog,
     power,
+    power_profile,
     procs,
     removal,
     roms,
     saves,
     security,
+    store_deals,
     store_news,
     system,
     templates,
@@ -47,6 +51,7 @@ from .events import EventBus
 from .games import refresh as games_refresh
 from . import descriptor, mangohud, sounds, suite_update
 from .games.base import Detector
+from .games.rom_folders import clean_title
 from .games.steam import download_jobs as steam_download_jobs
 from .transfer_metrics import TransferMetrics
 from .store import load_json
@@ -92,6 +97,7 @@ class Api:
         self.transfer_metrics = TransferMetrics()
         self._installation_actions = threading.Lock()
         self.store_news = store_news.StoreNews()
+        self.store_deals = store_deals.StoreDeals()
         self.steam_root = None                      # solo para pruebas: carpeta de Steam distinta de ~/.local/share/Steam
         self.open_fn = open_fn or (lambda path: subprocess.Popen(["xdg-open", path], start_new_session=True,
                                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
@@ -112,6 +118,14 @@ class Api:
             "/settings": ("GET", True, self.settings),
             "/settings/language": ("POST", True, self.settings_language),
             "/settings/animated-background": ("POST", True, self.settings_animated_background),
+            "/settings/glass": ("POST", True, self.settings_glass),
+            "/settings/news": ("POST", True, self.settings_news),
+            "/settings/currency": ("POST", True, self.settings_currency),
+            "/settings/game-mode": ("POST", True, self.settings_game_mode),
+            "/settings/performance": ("POST", True, self.settings_performance),
+            "/settings/power-profile": ("POST", True, self.settings_power_profile),
+            "/system/power": ("GET", True, self.system_power),
+            "/game/ubisoft-fix": ("POST", True, self.game_ubisoft_fix),
             "/settings/install-root": ("POST", True, self.settings_install_root),
             "/settings/update-check": ("POST", True, self.settings_update_check),
             "/settings/mangohud": ("POST", True, self.settings_mangohud),
@@ -130,6 +144,7 @@ class Api:
             "/stores/login": ("POST", True, self.stores_login),
             "/stores/logout": ("POST", True, self.stores_logout),
             "/stores/news": ("GET", True, self.stores_news),
+            "/stores/deals": ("GET", True, self.stores_deals),
             "/stores/library": ("GET", True, self.stores_library),
             "/pads": ("GET", True, self.pads),
             "/pads/settings": ("POST", True, self.pads_settings),
@@ -156,6 +171,8 @@ class Api:
             "/game/scan-folder": ("GET", True, self.game_scan_folder),
             "/rom/scan": ("GET", True, self.rom_scan),
             "/rom/add": ("POST", True, self.rom_add),
+            "/add/scan": ("GET", True, self.add_scan),
+            "/add/batch": ("POST", True, self.add_batch),
             "/game/remove": ("POST", True, self.game_remove),
             "/saves/suggest": ("GET", True, self.saves_suggest),
             "/import/find": ("GET", True, lambda q: {"candidates": importer.find_legacy()}),
@@ -183,6 +200,9 @@ class Api:
             "/catalog/install-packages": ("GET", True, self.catalog_install_packages),
             "/installations": ("GET", True, self.installations_snapshot),
             "/stores/install": ("POST", True, self.stores_install),
+            "/stores/launcher": ("GET", True, self.stores_launcher),
+            "/stores/launcher/install": ("POST", True, self.stores_launcher_install),
+            "/stores/launcher/open": ("POST", True, self.stores_launcher_open),
             "/installations/start": ("POST", True, self.installation_start),
             "/installations/cancel": ("POST", True, self.installation_cancel),
             "/installations/pause": ("POST", True, self.installation_pause),
@@ -448,6 +468,11 @@ class Api:
         return {"notification_position": position, "theme": theme, "theme_accent": accent_for(theme),
                 "language": language, "install_root": install_root,
                 "animated_background": cfg.get("animated_background", True) is not False,
+                "glass_effect": cfg.get("glass_effect", True) is not False,
+                "news_stores": self._news_stores(cfg),
+                **self._currency_settings(cfg, language),
+                "game_mode": self._game_mode_settings(cfg),
+                **mangohud.options_from(self.store.dir),
                 "update_check": cfg.get("update_check", True) is not False,
                 "mangohud": cfg.get("mangohud_enabled", False) is True, "mangohud_installed": bool(shutil.which("mangohud")),
                 "ui_sounds": cfg.get("ui_sounds", True) is not False, "ui_sound_volume": self._sound_volume(cfg),
@@ -765,8 +790,125 @@ class Api:
         except StoreError as e:
             raise ApiError(400, str(e))
 
+    # --- fase 7: rendimiento (límite de FPS y HUD en MangoHud), perfil de energía y Ubisoft desde Lutris ---
+    def settings_performance(self, q):
+        """Guarda `fps_limit` (0 = sin límite) y/o `hud_visible`, y reescribe el MangoHud.conf de Omnia al instante."""
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        changes = {}
+        if "fps_limit" in body:
+            fps = body["fps_limit"]
+            if not isinstance(fps, int) or isinstance(fps, bool) or fps not in mangohud.FPS_LIMITS:
+                raise ApiError(400, "fps_limit debe ser uno de: " + ", ".join(str(v) for v in mangohud.FPS_LIMITS))
+            changes["fps_limit"] = fps
+        if "hud_visible" in body:
+            if not isinstance(body["hud_visible"], bool):
+                raise ApiError(400, "hud_visible debe ser verdadero o falso.")
+            changes["hud_visible"] = body["hud_visible"]
+        if not changes:
+            raise ApiError(400, "indica fps_limit o hud_visible.")
+        self._update_config(**changes)
+        path = mangohud.ensure(self.store.dir)
+        options = mangohud.options_from(self.store.dir)
+        try:
+            managed = path.read_text(encoding="utf-8").startswith(mangohud.OWNED)
+        except OSError:
+            managed = False
+        return {"ok": True, **options, "managed": managed}
+
+    def system_power(self, q):
+        """Perfil de energía (powerprofilesctl) y tope actual de la CPU (solo lectura)."""
+        run = getattr(self, "power_run", subprocess.run)
+        return {"ok": True, "profile": power_profile.status(run), "cpu": power_profile.cpu_cap(getattr(self, "sys_root", "/sys"))}
+
+    def settings_power_profile(self, q):
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        profile = body.get("profile")
+        try:
+            out = power_profile.set_profile(profile if isinstance(profile, str) else "", getattr(self, "power_run", subprocess.run))
+        except power_profile.PowerProfileError as e:
+            raise ApiError(400, str(e))
+        return {"ok": True, "profile": out}
+
+    def game_ubisoft_fix(self, q):
+        """Hace que un juego de Ubisoft importado de Lutris lance con su número de producto (copia de respaldo .omnia.bak)."""
+        from .games import ubisoft_lutris
+        game_id = q.get("id", "")
+        game = next((g for g in self.store.games() if g.get("id") == game_id), None)
+        fix = (game or {}).get("ubisoftFix") or {}
+        detector = self.detectors_by_src.get("lutris")
+        if not game or not fix or detector is None or not hasattr(detector, "config_file"):
+            raise ApiError(404, "Este juego no necesita la corrección de Ubisoft.")
+        path = detector.config_file(fix.get("configpath", ""))
+        current = ubisoft_lutris.check(path, game.get("name", ""), "") if path else {}
+        if not current:
+            raise ApiError(409, "El juego ya lanza con su número de producto o cambió en Lutris.")
+        try:
+            backup = ubisoft_lutris.apply(path, current["productId"])
+        except (OSError, ValueError) as e:
+            raise ApiError(400, str(e))
+        self.store.set_games([{k: v for k, v in g.items() if k != "ubisoftFix"} if g.get("id") == game_id else g
+                              for g in self.store.games()])
+        self.bus.games_changed()
+        return {"ok": True, "productId": current["productId"], "backup": str(backup)}
+
+    NEWS_STORES = ("omnia", "steam", "epic", "gog", "amazon")
+
+    def _news_stores(self, cfg=None):
+        """Tiendas que muestran novedades (Ajustes → Novedades); por defecto, todas."""
+        if cfg is None:
+            cfg = load_json(self.store.dir / "config.json", {})
+        chosen = cfg.get("news_stores") if isinstance(cfg, dict) else None
+        if not isinstance(chosen, list):
+            return list(self.NEWS_STORES)
+        return [s for s in self.NEWS_STORES if s in chosen]
+
     def stores_news(self, q):
-        return self.store_news.snapshot(self.store.games(), q.get("lang", "es"))
+        allowed = set(self._news_stores())
+        out = self.store_news.snapshot(self.store.games(), q.get("lang", "es"))
+        out["items"] = [item for item in out.get("items", []) if item.get("source") in allowed]
+        return out
+
+    def stores_deals(self, q):
+        """Ofertas, gratis y lanzamientos de Steam, Epic y GOG (caché local; nunca espera a la red), en la moneda elegida."""
+        return self.store_deals.snapshot(q.get("lang", "es"), set(self._news_stores()), money=self._currency())
+
+    def _currency(self, cfg=None) -> str:
+        """Moneda de los precios: la elegida en Ajustes o, en automático, la de la región del sistema."""
+        if cfg is None:
+            cfg = load_json(self.store.dir / "config.json", {})
+        chosen = cfg.get("currency") if isinstance(cfg, dict) else ""
+        return chosen if currency.known(chosen) else currency.from_locale()
+
+    def _currency_settings(self, cfg, language) -> dict:
+        chosen = cfg.get("currency") if isinstance(cfg, dict) else ""
+        return {"currency": self._currency(cfg), "currency_auto": not currency.known(chosen),
+                "currency_system": currency.from_locale(),
+                "currencies": currency.options(language, self.store_deals.rates.codes()),
+                "currency_rates_updated": self.store_deals.rates.updated()}
+
+    def settings_currency(self, q):
+        """Elige la moneda de los precios (`code`: un código ISO de tres letras, o "" para la de la región del sistema)."""
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        code = body.get("code")
+        if code != "" and not currency.known(code):
+            raise ApiError(400, "code debe ser un código de moneda de tres letras o vacío.")
+        if code and code not in currency.CURRENCIES and code not in self.store_deals.rates.codes():
+            raise ApiError(400, "moneda desconocida: " + code)
+        cfg = self._update_config(currency=code)
+        self.store_deals.rates.refresh()
+        return {"ok": True, **self._currency_settings(cfg, cfg.get("language", "es") if cfg.get("language") in ("es", "en") else "es")}
+
+    def settings_news(self, q):
+        """Elige de qué tiendas se muestran novedades y ofertas."""
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        stores = body.get("stores")
+        if not isinstance(stores, list) or not all(isinstance(s, str) for s in stores):
+            raise ApiError(400, "stores debe ser una lista de tiendas.")
+        unknown = [s for s in stores if s not in self.NEWS_STORES]
+        if unknown:
+            raise ApiError(400, "tienda desconocida: " + ", ".join(unknown))
+        cfg = self._update_config(news_stores=[s for s in self.NEWS_STORES if s in stores])
+        return {"ok": True, "news_stores": self._news_stores(cfg)}
 
     def stores_library(self, q):
         from .stores.base import StoreError
@@ -784,8 +926,11 @@ class Api:
         identities = [library_metadata.store_identity(g) for g in installed]
         mine = {str(identity.get("id")) for identity in identities if identity.get("store") == store.id}
         local_ids = {g.get("id") for g in installed}
+        # Ubisoft y EA: la biblioteca usa otros ids que el registro del prefijo; se comparan por nombre parecido.
+        local_names = {online_catalog._name_key(g.get("name")) for g in installed} if store.id in ("ubisoft", "ea") else set()
         for g in games:
-            if g["id"] in mine or (store.id == "steam" and "steam-" + g["id"] in local_ids):
+            if g["id"] in mine or (store.id == "steam" and "steam-" + g["id"] in local_ids) \
+                    or (local_names and online_catalog._name_key(g.get("title")) in local_names):
                 g["installed"] = True
         return {"games": games}
 
@@ -801,10 +946,114 @@ class Api:
         snap["jobs"] = self.transfer_metrics.observe(jobs)
         return snap
 
+    # ── Ubisoft Connect y EA app (entrega 6): el lanzador oficial en un prefijo de Wine ──
+    def _launcher_state(self, sid) -> dict:
+        from .stores import launchers
+        spec = launchers.LAUNCHERS[sid]
+        cfg = load_json(self.store.dir / "config.json", {})
+        route = cfg.get("install_root", "") if isinstance(cfg, dict) and isinstance(cfg.get("install_root"), str) else ""
+        found = launchers.find(sid, launchers.search_roots(self.store.dir))
+        route_real = os.path.realpath(route) if route else ""
+        for where in found:
+            where["inRoute"] = bool(route_real) and (where["prefix"] == route_real or where["prefix"].startswith(route_real.rstrip("/") + "/"))
+            where["games"] = len(launchers.installed_games(sid, where["prefix"]))
+        found.sort(key=lambda w: (not w["inRoute"], w["source"] != "lutris"))       # primero el de la ruta elegida
+        job = dict(getattr(self, "_launcher_jobs", {}).get(sid) or {})
+        return {"store": sid, "name": spec["name"], "installed": bool(found), "found": found, "route": route,
+                "target": self._launcher_prefix(sid, route), "umu": bool(shutil.which("umu-run")), "job": job}
+
+    @staticmethod
+    def _launcher_prefix(sid, route) -> str:
+        base = route or str(Path.home() / "Juegos/PC")
+        return os.path.join(base, "_Prefijos", "ubisoft-connect" if sid == "ubisoft" else "ea-app")
+
+    def _launcher_id(self, q) -> str:
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        sid = body.get("store", q.get("store"))
+        if sid not in ("ubisoft", "ea"):
+            raise ApiError(404, "tienda desconocida")
+        return sid
+
+    def stores_launcher(self, q):
+        """¿Está Ubisoft Connect / la EA app instalada? Dónde (primero en la ruta de instalación elegida) y con cuántos juegos."""
+        from .stores import launchers
+        sid = self._launcher_id(q)
+        if q.get("fresh") == "1":
+            launchers.forget()
+        return self._launcher_state(sid)
+
+    def stores_launcher_install(self, q):
+        """Descarga el instalador oficial y lo ejecuta con umu-run en un prefijo nuevo dentro de la ruta de instalación."""
+        sid = self._launcher_id(q)
+        state = self._launcher_state(sid)
+        if state["installed"]:
+            return {"ok": True, **state}
+        if not state["umu"]:
+            raise ApiError(409, "Falta umu-launcher para instalar " + state["name"] + ".")
+        jobs = self.__dict__.setdefault("_launcher_jobs", {})
+        if (jobs.get(sid) or {}).get("state") in ("downloading", "installing"):
+            return {"ok": True, **state}
+        prefix = state["target"]
+        jobs[sid] = {"state": "downloading", "prefix": prefix, "error": ""}
+        threading.Thread(target=self._install_launcher, args=(sid, prefix), name="omnia-launcher-" + sid, daemon=True).start()
+        return {"ok": True, **self._launcher_state(sid)}
+
+    def _install_launcher(self, sid, prefix):
+        from .stores import launchers
+        import urllib.request
+        spec, job = launchers.LAUNCHERS[sid], self._launcher_jobs[sid]
+        try:
+            folder = paths.ensure(paths.cache_dir() / "launchers")
+            installer = folder / spec["installer"].rsplit("/", 1)[-1]
+            req = urllib.request.Request(spec["installer"], headers={"User-Agent": "Omnia/0.4"})
+            with urllib.request.urlopen(req, timeout=60) as response, open(installer, "wb") as out:
+                total = 0
+                while chunk := response.read(1 << 20):
+                    total += len(chunk)
+                    if total > 600 * 1024 * 1024:
+                        raise OSError("el instalador es demasiado grande")
+                    out.write(chunk)
+            os.makedirs(prefix, exist_ok=True)
+            job["state"] = "installing"
+            argv = ["env", "WINEPREFIX=" + prefix, "GAMEID=umu-0", "PROTONPATH=GE-Proton", "umu-run", str(installer),
+                    *spec["installer_args"]]
+            code = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                  timeout=3600).returncode
+            launchers.forget()
+            if launchers.find(sid, [prefix], fresh=True):
+                job.update(state="done")
+                self.bus.games_changed()
+            else:
+                job.update(state="failed", error="El instalador terminó (código %d) pero no se encontró %s." % (code, spec["name"]))
+        except (OSError, subprocess.SubprocessError) as exc:
+            job.update(state="failed", error="No se pudo instalar " + spec["name"] + ": " + str(exc))
+
+    def stores_launcher_open(self, q):
+        """Abre el lanzador (y, con `id`, el juego para instalarlo o jugarlo) en el prefijo donde está instalado."""
+        from .stores import launchers
+        sid = self._launcher_id(q)
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        state = self._launcher_state(sid)
+        if not state["installed"]:
+            raise ApiError(409, state["name"] + " no está instalado. Instálalo primero.")
+        where = state["found"][0]
+        gid = body.get("id")
+        uri = ""
+        if sid == "ea" and isinstance(gid, str) and re.fullmatch(r"[A-Za-z0-9._:-]{1,80}", gid):
+            uri = launchers.launch_uri("ea", gid)          # la EA app abre el juego y ofrece instalarlo
+        try:
+            launcher.launch({"launch": launchers.launch_argv(where["prefix"], where["exe"], uri), "cwd": os.path.dirname(where["exe"])},
+                            sid + "-launcher")
+        except (OSError, ValueError) as exc:
+            raise ApiError(500, "No se pudo abrir " + state["name"] + ": " + str(exc))
+        return {"ok": True, "prefix": where["prefix"], "name": state["name"]}
+
     def stores_install(self, q):
         from .stores.base import StoreError
         body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
         store = body.get("store")
+        if store in ("ubisoft", "ea"):              # sin descargador libre: se instala desde el lanzador oficial
+            return {"launcher": True, **self.stores_launcher_open(q)}
         if not isinstance(store, str) or store not in self._stores():
             raise ApiError(404, "tienda desconocida")
         try:
@@ -841,6 +1090,23 @@ class Api:
             cfg["mangohud_enabled"] = enabled
             write_json_atomic(config_path, cfg)
         return {"ok": True, "mangohud": enabled}
+
+    def settings_glass(self, q):
+        """Activa o desactiva el efecto cristal (desenfoque) de las superficies del rediseño D.
+
+        Apagado, los paneles se dibujan casi opacos: ahorra GPU en equipos modestos."""
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        enabled = body.get("enabled")
+        if not isinstance(enabled, bool):
+            raise ApiError(400, "enabled debe ser verdadero o falso.")
+        config_path = self.store.dir / "config.json"
+        from .store import write_json_atomic
+        with self.store.lock:
+            cfg = load_json(config_path, {})
+            cfg = cfg if isinstance(cfg, dict) else {}
+            cfg["glass_effect"] = enabled
+            write_json_atomic(config_path, cfg)
+        return {"ok": True, "glass_effect": enabled}
 
     def settings_update_check(self, q):
         """Activa o desactiva el aviso de «Actualización disponible» de los ports instalados."""
@@ -1155,6 +1421,7 @@ class Api:
                             "ports": port_rows, "folder": self._folder(ports), "romCopy": merged_copies["by_primary"].get(g["id"]),
                             "portAvailable": self._port_available(g, installed_slugs),
                             "updateAvailable": self._update_available(g, install_records),
+                            "ubisoftFix": {"productId": (g.get("ubisoftFix") or {}).get("productId", "")} if g.get("ubisoftFix") else None,
                             "folderActions": desc.get("actions", []), "requirements": desc.get("requirements", []),
                             "lastExit": (self.store.state.get("last_exit") or {}).get(g["id"]),
                             "running": any(row["running"] for row in port_rows),
@@ -1334,6 +1601,37 @@ class Api:
     def refresh(self, q):
         return games_refresh.refresh(self.store, self.detectors)
 
+    def _gamemode_env(self):
+        gm = gamemode.settings(load_json(self.store.dir / "config.json", {}))
+        return {"OMNIA_GAMEMODE": "1"} if gm["enabled"] and gm["feral"] and shutil.which("gamemoderun") else {}
+
+    def _game_mode_settings(self, cfg) -> dict:
+        gm = gamemode.settings(cfg if isinstance(cfg, dict) else {})
+        return {"enabled": gm["enabled"], "profile": gm["profile"], "feral": gm["feral"], "feral_installed": bool(shutil.which("gamemoderun"))}
+
+    def settings_game_mode(self, q):
+        """Modo juego de Omnia: activo o no, perfil de energía mientras se juega ("" sin cambios, power-saver, performance)
+        y GameMode de Feral para lo que Omnia lanza directamente. Se aplica al momento, también con un juego abierto."""
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        changes = {}
+        for key in ("enabled", "feral"):
+            if key in body:
+                if not isinstance(body[key], bool):
+                    raise ApiError(400, key + " debe ser verdadero o falso.")
+                changes[key] = body[key]
+        if "profile" in body:
+            if body["profile"] not in gamemode.PROFILES:
+                raise ApiError(400, "profile debe ser «», «power-saver» o «performance».")
+            changes["profile"] = body["profile"]
+        if not changes:
+            raise ApiError(400, "indica enabled, profile o feral.")
+        cfg = load_json(self.store.dir / "config.json", {})
+        current = cfg.get("game_mode") if isinstance(cfg, dict) and isinstance(cfg.get("game_mode"), dict) else {}
+        cfg = self._update_config(game_mode={**current, **changes})
+        if self.gamemode is not None:
+            self.gamemode.configure(cfg)
+        return {"ok": True, "game_mode": self._game_mode_settings(cfg)}
+
     def _mangohud_env(self):
         cfg = load_json(self.store.dir / "config.json", {})
         if not cfg.get("mangohud_enabled", False):
@@ -1383,7 +1681,7 @@ class Api:
         with self.store.lock:
             self.store.state.get("last_exit", {}).pop(g["id"], None)             # un aviso de cierre del intento anterior ya no vale
         if g.get("auto") not in {"steam", "lutris", "heroic"} and g.get("src") not in {"Steam", "Lutris", "Heroic"}:
-            env = self._mangohud_env()
+            env = {**self._mangohud_env(), **self._gamemode_env()}
             proc = self.launch_fn(p, g["id"], env=env) if env else self.launch_fn(p, g["id"])
         else:
             proc = self.launch_fn(p, g["id"])
@@ -1709,6 +2007,179 @@ class Api:
         except (OSError, RuntimeError) as exc:
             raise ApiError(400, "No se pudo revisar esa carpeta.") from exc
         return scan
+
+    # ── Añadir juegos (entrega 4): una carpeta → todo lo que se puede añadir, sin elegir el tipo a mano ──
+    def _classify_exe(self, candidate: dict) -> dict:
+        """Ejecutable encontrado → juego de PC o port conocido (misma regla que /game/suggest)."""
+        path = candidate["path"]
+        name = candidate.get("name") or Path(path).stem
+        if not candidate.get("recognized"):     # sin título propio: «hollow_knight» → la carpeta del juego, «Hollow Knight»
+            folder = next((p.name for p in Path(path).parents
+                           if p.name.casefold() not in {"bin", "bin64", "x64", "x86_64", "linux", "linux64", "game", "binaries", "win64"}), "")
+            if folder:
+                name = folder
+        item = {"type": "game", "path": path, "name": name, "kind": candidate.get("kind", "native"),
+                "template": "", "platform": candidate.get("platform", "pc"), "recognized": candidate.get("recognized", ""),
+                "existingId": candidate.get("existingId", "")}
+        if templates.bedrock_on_linux_appimage(path):
+            item.update(type="port", name="Minecraft Bedrock", kind="port", template="bedrock-on-linux",
+                        recognized="BedrockOnLinux · Minecraft Bedrock")
+            return item
+        port = port_catalog.identify(path)
+        if port:
+            item.update(type="port", name=port["game"], kind="port", template=port["template"], platform=port["platform"],
+                        recognized=port["port"], install=port.get("install", ""), priority=port.get("launcher_priority", 0))
+        return item
+
+    def _rom_owner(self, path: str) -> dict | None:
+        """Juego de la biblioteca que ya lanza esta ROM o volcado (None si ninguno)."""
+        real = os.path.realpath(path)
+        for game in self.store.games():
+            for port in game.get("ports", []):
+                if not isinstance(port, dict):
+                    continue
+                check = port.get("check", "")
+                check = os.path.realpath(os.path.expanduser(check)) if isinstance(check, str) and check else ""
+                argv = port.get("launch") or []
+                rom = port.get("rom") if isinstance(port.get("rom"), dict) else {}
+                if real in (check, rom.get("path")) or (isinstance(argv, list) and real in argv):
+                    return game
+        return None
+
+    def _exe_items(self, folder) -> tuple[list, bool]:
+        scan = executable_identity.scan_folder(folder, self._roots(), self.store.games(),
+                                               lambda: self._stores()["steam"].library())
+        items, ports = [], {}
+        for candidate in scan.get("candidates", []):
+            item = self._classify_exe(candidate)
+            if item["type"] == "port":            # un port con varios ejecutables (wrapper y binario) cuenta una vez
+                key = (item["template"], item.get("install") or os.path.dirname(item["path"]))
+                rank = (item.pop("priority", 0), port_catalog.version_key(item["path"]))
+                if key in ports and ports[key][0] >= rank:
+                    continue
+                ports[key] = (rank, item)
+            else:
+                items.append(item)
+        return [item for _, item in ports.values()] + items, bool(scan.get("limited"))
+
+    def _find_ports(self, names, exclude=(), first=()) -> list:
+        """Busca en las bibliotecas permitidas un port conocido del juego de una ROM o volcado (carpetas con el nombre del port,
+        sin bajar más de 4 niveles ni pasar de 4000 carpetas). Devuelve los que no están ya en la biblioteca."""
+        wanted = {port_catalog.normalize(f) for record in port_catalog.CATALOG.values()
+                  if any(online_catalog.words_match(record["game"], n) or online_catalog.words_match(n, record["game"]) for n in names)
+                  for f in record["folders"]}
+        if not wanted:
+            return []
+        found, visited = [], 0
+        roots = [r for r in first if self._allowed(r)] + fsbrowse._real_roots(self._roots())
+        for root in dict.fromkeys(os.path.realpath(r) for r in roots):     # primero la carpeta que se revisó
+            stack = [(root, 0)]
+            while stack and visited < 4000:
+                current, depth = stack.pop()
+                visited += 1
+                try:
+                    with os.scandir(current) as entries:
+                        dirs = [e.path for e in entries if not e.name.startswith(".") and e.is_dir(follow_symlinks=False)]
+                except OSError:
+                    continue
+                for path in dirs:
+                    if port_catalog.normalize(os.path.basename(path)) in wanted:
+                        try:
+                            exe_items, _ = self._exe_items(Path(path))
+                        except (OSError, RuntimeError, ValueError):
+                            continue
+                        found += [i for i in exe_items if i["type"] == "port" and not i["existingId"] and i["path"] not in exclude
+                                  and i["path"] not in {f["path"] for f in found}]
+                    elif depth < 4:
+                        stack.append((path, depth + 1))
+        return found
+
+    def add_scan(self, q):
+        """Todo lo que se puede añadir de una carpeta: ports conocidos, juegos de PC, ROMs y volcados, con su tipo ya decidido.
+
+        Cada elemento trae `key` (su ruta), `type` (port | game | rom), nombre, plataforma y `existingId` si ya está en la
+        biblioteca. Las ROMs traen también sistema y emuladores; si en la misma carpeta hay un port del mismo juego, `portKey`."""
+        raw = q.get("path")
+        if not isinstance(raw, str) or not raw or len(raw) > 4096 or "\0" in raw or not os.path.isabs(raw):
+            raise ApiError(400, "Elige una carpeta de juegos.")
+        try:
+            folder = Path(raw).resolve(strict=True)
+        except (OSError, RuntimeError) as exc:
+            raise ApiError(400, "Elige una carpeta de juegos.") from exc
+        if not folder.is_dir() or not self._allowed(str(folder)):
+            raise ApiError(403, "Esa carpeta está fuera de las bibliotecas permitidas.")
+        try:
+            exe_items, limited = self._exe_items(folder)
+        except (OSError, RuntimeError, ValueError):
+            exe_items, limited = [], False
+        try:
+            rom_scan = roms.scan(str(folder), self._roots())
+        except roms.RomScanError:
+            rom_scan = {"items": [], "truncated": False}
+        rom_items = []
+        dumps = [r["path"] for r in rom_scan.get("items", []) if r.get("format") == "folder"]
+        exe_items = [i for i in exe_items if not any(i["path"].startswith(d.rstrip("/") + "/") for d in dumps)]
+        for rom in rom_scan.get("items", []):
+            owner = self._rom_owner(rom["path"])
+            emulators = rom.get("emulators") or []
+            item = {"type": "rom", "path": rom["path"], "name": rom["name"] if rom.get("format") == "folder" else clean_title(rom.get("fileName", ""), rom["name"]),
+                    "platform": rom["system"], "system": rom["system"], "systemName": rom.get("systemName", ""),
+                    "systemOptions": rom.get("systemOptions", []), "emulators": emulators,
+                    "emulator": (emulators[0].get("id", "") if emulators and isinstance(emulators[0], dict) else ""),
+                    "dump": rom.get("format") == "folder" or rom["path"].lower().endswith(".nup"),
+                    "fileName": rom.get("fileName", ""), "existingId": owner["id"] if owner else ""}
+            port = next((p for p in exe_items if p["type"] == "port" and (online_catalog.words_match(p["name"], item["name"])
+                                                                          or online_catalog.words_match(item["name"], p["name"]))), None)
+            if port:
+                item["portKey"] = port["path"]
+            rom_items.append(item)
+        items = exe_items + rom_items
+        for item in items:
+            item["key"] = item["path"]
+            item.pop("install", None)
+            item.pop("priority", None)
+        order = {"port": 0, "game": 1, "rom": 2}
+        items.sort(key=lambda i: (order[i["type"]], bool(i["existingId"]), str(i.get("systemName", "")).casefold(), i["name"].casefold()))
+        return {"root": str(folder), "items": items, "limited": limited or bool(rom_scan.get("truncated"))}
+
+    def add_batch(self, q):
+        """Añade varios elementos de /add/scan de una vez. Los que fallan se cuentan aparte sin detener el resto.
+
+        Tras añadir una ROM o un volcado sin su port en la selección, busca ese port en las bibliotecas (`portsFound`); si no
+        aparece, la biblioteca ofrecerá «Instalar port» cuando el catálogo publique uno."""
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        raw = body.get("items")
+        if not isinstance(raw, list) or not raw or len(raw) > 300:
+            raise ApiError(400, "Elige qué añadir (hasta 300 a la vez).")
+        added, failed, rom_names = [], [], []
+        chosen = {str(i.get("path")) for i in raw if isinstance(i, dict)}
+        for item in raw:
+            if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not isinstance(item.get("name"), str):
+                failed.append({"path": "", "error": "elemento no válido"})
+                continue
+            kind = item.get("type")
+            try:
+                if kind == "rom":
+                    out = self.rom_add({"_body": {"path": item["path"], "name": item["name"], "system": str(item.get("system", "")),
+                                                  "emulator": str(item.get("emulator", "")),
+                                                  "catalogSlug": str(item.get("catalogSlug") or "")}})
+                    rom_names.append(item["name"])
+                elif kind in ("port", "game"):
+                    data = {"name": item["name"], "exe": item["path"], "inspectExecutable": True, "platform": str(item.get("platform") or "pc")}
+                    if kind == "port" and item.get("template") in templates.TEMPLATES:
+                        data["template"] = item["template"]
+                    else:
+                        data["kind"] = "windows" if item["path"].lower().endswith(".exe") else "native"
+                    out = self.game_add({"_body": data})
+                else:
+                    raise ApiError(400, "tipo no válido")
+                added.append({"id": out["id"], "name": item["name"], "type": kind, "existing": bool(out.get("existing"))})
+            except ApiError as exc:
+                failed.append({"path": item["path"], "name": item["name"], "error": exc.msg})
+        self.bus.games_changed()
+        first = [body["root"]] if isinstance(body.get("root"), str) and os.path.isabs(body["root"]) else []
+        ports = self._find_ports(rom_names, exclude=chosen, first=first) if rom_names else []
+        return {"ok": bool(added), "added": added, "failed": failed, "portsFound": ports}
 
     def rom_scan(self, q):
         try:

@@ -64,6 +64,19 @@ QtObject {
     property bool prefsLoaded: false        // ya se leyeron los ajustes del núcleo
     property bool updateCheck: true         // avisar de «Actualización disponible» de los ports instalados (Ajustes)
     property bool animatedBackground: true  // fondo de constelación de BigMode (Ajustes)
+    property bool glassEffect: true         // efecto cristal del rediseño D (Ajustes → Apariencia)
+    property var newsStores: ["omnia", "steam", "epic", "gog", "amazon"]   // tiendas con novedades (Ajustes → Novedades)
+    // modo juego de Omnia: perfil de energía mientras se juega ("" sin cambios) y GameMode de Feral
+    property var gameModeSettings: ({ enabled: true, profile: "performance", feral: true, feral_installed: false })
+    property string currency: "USD"         // moneda de los precios (Ajustes → General); la del sistema si `currencyAuto`
+    property bool currencyAuto: true
+    property string currencySystem: "USD"
+    property var currencies: []             // [{code, name}], principales primero
+    property int fpsLimit: 0                // límite de FPS en el MangoHud.conf de Omnia (0 = sin límite)
+    property bool hudVisible: true          // el HUD empieza visible (Shift derecho + F12 lo alterna en el juego)
+    readonly property var fpsLimits: [0, 30, 40, 45, 50, 60, 75, 90, 120, 144]
+    property var powerProfile: ({ available: false, profiles: [], current: "" })   // powerprofilesctl
+    property var cpuCap: ({ limit_mhz: 0, max_mhz: 0, capped: false })
     property var padBattery: null          // {level, charging} si el sistema expone la batería del mando; si no, null
     property string padFamily: ""          // tipo de mando para los iconos: xbox | ps | switch | deck
     property int padSeq: -1
@@ -283,6 +296,12 @@ QtObject {
                 api.themeAccent = body.theme_accent || "#336599"
                 api.installRoot = body.install_root || ""
                 api.animatedBackground = body.animated_background !== false
+                api.glassEffect = body.glass_effect !== false
+                if (Array.isArray(body.news_stores)) api.newsStores = body.news_stores
+                api.applyCurrency(body)
+                if (body.game_mode) api.gameModeSettings = body.game_mode
+                api.fpsLimit = Number(body.fps_limit) || 0
+                api.hudVisible = body.hud_visible !== false
                 api.updateCheck = body.update_check !== false
                 api.mangohud = body.mangohud === true
                 api.mangohudInstalled = body.mangohud_installed !== false
@@ -482,22 +501,9 @@ QtObject {
     function importFind(done) { call("GET", "/import/find", done) }
     function importPreview(path, done) { call("GET", "/import/preview?path=" + encodeURIComponent(path), done) }
     function importApply(path, done) { call("POST", "/import/apply?path=" + encodeURIComponent(path), function (st, b) { if (st === 200) api.refresh(); done(st, b) }) }
-    function templates(done) { call("GET", "/templates", done) }
-    function addGame(body, done) { call("POST", "/game/add", function (st, b) { if (st === 200) api.refresh(); done(st, b) }, body) }
-    function suggestGame(path, done) { call("GET", "/game/suggest?path=" + encodeURIComponent(path), done) }
-    function scanGameFolder(path, done) { call("GET", "/game/scan-folder?path=" + encodeURIComponent(path), done) }
-    function manualMatches(name, done) {
-        catalogGames({q: name.trim(), page: 1, pageSize: 12}, function(status, body) {
-            done(status === 200 ? (body.items || []).filter(item => item.slug && item.name) : null)
-        })
-    }
-    function identityLabel(identity) {
-        const stores = {steam: "Steam", epic: "Epic", gog: "GOG", amazon: "Amazon"}
-        return identity && stores[identity.store] && identity.id ? qsTr("%1 · ID %2").arg(stores[identity.store]).arg(identity.id) : ""
-    }
-    function manualMatchLabel(item) {
-        return [item.releaseYear, (item.platforms || []).map(p => p.name || p.slug).join(", ")].filter(Boolean).join(" · ")
-    }
+    // Entrega 4: todo lo que se puede añadir de una carpeta (ports, PC, ROMs, volcados) y alta de varios a la vez.
+    function addScan(path, done) { call("GET", "/add/scan?path=" + encodeURIComponent(path), done) }
+    function addBatch(items, root, done) { call("POST", "/add/batch", function (st, b) { if (st === 200) api.refresh(); done(st, b) }, {items: items, root: root || ""}) }
     function libraryRoots(done) { call("GET", "/library/roots", done) }
     function setLibraryRoot(action, path, done) {
         call("POST", "/library/roots/set", function(status, body) {
@@ -514,6 +520,71 @@ QtObject {
     function setAnimatedBackground(enabled, done) {
         call("POST", "/settings/animated-background", function(status, body) {
             if (status === 200) api.animatedBackground = body.animated_background !== false
+            if (done) done(status, body)
+        }, {enabled: enabled})
+    }
+    function setPerformance(changes, done) {
+        call("POST", "/settings/performance", function(status, body) {
+            if (status === 200 && body) { api.fpsLimit = Number(body.fps_limit) || 0; api.hudVisible = body.hud_visible !== false }
+            if (done) done(status, body)
+        }, changes)
+    }
+    function loadPower(done) {
+        call("GET", "/system/power", function(status, body) {
+            if (status === 200 && body) { api.powerProfile = body.profile || api.powerProfile; api.cpuCap = body.cpu || api.cpuCap }
+            if (done) done(status, body)
+        })
+    }
+    function setPowerProfile(profile, done) {
+        call("POST", "/settings/power-profile", function(status, body) {
+            if (status === 200 && body && body.profile) api.powerProfile = body.profile
+            if (done) done(status, body)
+        }, {profile: profile})
+    }
+    function profileLabel(key) {
+        return ({ "power-saver": qsTr("Ahorro de energía"), "balanced": qsTr("Equilibrado"), "performance": qsTr("Rendimiento") })[key] || key
+    }
+    function fpsLabel(value) { return value > 0 ? qsTr("%1 FPS").arg(value) : qsTr("Sin límite") }
+    function fixUbisoft(game, done) {
+        call("POST", "/game/ubisoft-fix?id=" + encodeURIComponent(game.id), function(status, body) {
+            if (status === 200) api.refresh()
+            if (done) done(status, body)
+        })
+    }
+    function setNewsStores(stores, done) {
+        call("POST", "/settings/news", function(status, body) {
+            if (status === 200 && body && Array.isArray(body.news_stores)) api.newsStores = body.news_stores
+            if (done) done(status, body)
+        }, {stores: stores})
+    }
+    function setGameMode(changes, done) {
+        call("POST", "/settings/game-mode", function(status, body) {
+            if (status === 200 && body && body.game_mode) api.gameModeSettings = body.game_mode
+            if (done) done(status, body)
+        }, changes)
+    }
+    function gameProfileLabel(p) { return p === "power-saver" ? qsTr("Ahorro de energía") : p === "performance" ? qsTr("Rendimiento") : qsTr("Sin cambios") }
+    function applyCurrency(body) {
+        if (!body || !body.currency) return
+        api.currencyAuto = body.currency_auto !== false
+        api.currencySystem = body.currency_system || body.currency
+        if (Array.isArray(body.currencies)) api.currencies = body.currencies
+        api.currency = body.currency
+    }
+    // code: "" = la de la región del sistema
+    function setCurrency(code, done) {
+        call("POST", "/settings/currency", function(status, body) {
+            if (status === 200) api.applyCurrency(body)
+            if (done) done(status, body)
+        }, {code: code})
+    }
+    function currencyName(code) {
+        const row = (api.currencies || []).find(c => c.code === code)
+        return row && row.name !== code ? code + " · " + row.name : code
+    }
+    function setGlassEffect(enabled, done) {
+        call("POST", "/settings/glass", function(status, body) {
+            if (status === 200) api.glassEffect = body.glass_effect !== false
             if (done) done(status, body)
         }, {enabled: enabled})
     }

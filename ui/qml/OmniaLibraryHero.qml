@@ -57,8 +57,7 @@ Item {
         anchors { top: rule.bottom; topMargin: hero.host.s * 16 }
         width: hero.host.s * 560
         text: hero.host.current ? (hero.host.current.description || "").replace(/\s+/g, " ").trim() : ""
-        visible: text.length > 0
-        height: visible ? implicitHeight : 0
+        visible: text.length > 0          // sin altura fija: con elide y maximumLineCount daba un bucle de enlace
         color: hero.host.ink
         opacity: 0.92
         font.family: hero.host.uiFont
@@ -70,16 +69,15 @@ Item {
     }
     Text {
         id: sessionSummary
-        anchors { top: blurb.bottom; topMargin: visible ? hero.host.s * 8 : 0 }
+        anchors { top: blurb.visible ? blurb.bottom : rule.bottom; topMargin: blurb.visible ? hero.host.s * 8 : hero.host.s * 16 }
         visible: text.length > 0
-        height: text.length > 0 ? implicitHeight : 0
         text: {
             const data = hero.host.gameActivity
             const parts = hero.host.current ? [hero.host.subtitle(hero.host.current)] : []
             if (data?.lastPlayed > 0)
-                parts.push("Última sesión: " + Qt.formatDate(new Date(data.lastPlayed * 1000), Locale.ShortFormat))
+                parts.push(qsTr("Última sesión: %1").arg(Qt.formatDate(new Date(data.lastPlayed * 1000), Locale.ShortFormat)))
             if (data?.totalSecs > 0)
-                parts.push("Tiempo jugado: " + hero.host.duration(data.totalSecs))
+                parts.push(qsTr("Tiempo jugado: %1").arg(hero.host.duration(data.totalSecs)))
             return parts.join(" · ")
         }
         color: hero.host.ink2
@@ -95,7 +93,7 @@ Item {
         }
     }
     Row {
-        anchors { top: sessionSummary.bottom; topMargin: hero.host.s * 18 }
+        anchors { top: sessionSummary.visible ? sessionSummary.bottom : (blurb.visible ? blurb.bottom : rule.bottom); topMargin: hero.host.s * 18 }
         spacing: hero.host.s * 14
         Rectangle {      // Jugar
             id: playBtn

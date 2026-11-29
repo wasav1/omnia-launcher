@@ -28,16 +28,20 @@ Item {
         value: lib.Window.window
         when: windowIntegration.status === Loader.Ready
     }
+    // Con mando, el ratón «duerme»: el puntero se oculta y no hace hover ni clic (ver mouseShield) hasta que se mueva;
+    // dos segundos después de dejar de moverlo, o al pulsar un botón del mando, vuelve a dormirse.
+    // Solo con un mando conectado: sin mando el puntero se ve siempre (padSeq < 0 solo indica que aún no llegan eventos).
+    readonly property bool pointerAsleep: lib.padOn && !mouseIdle.running
     Binding {
         target: windowIntegration.item
         property: "pointerHidden"
-        value: (lib.padOn || lib.api.padSeq < 0) && !mouseIdle.running
+        value: lib.pointerAsleep
         when: windowIntegration.status === Loader.Ready
     }
     Connections {
         target: windowIntegration.item
         function onMouseUsed() {
-            if (lib.padOn || lib.api.padSeq < 0) mouseIdle.restart()
+            if (lib.padOn) mouseIdle.restart()
         }
     }
     onPadOnChanged: mouseIdle.stop()
@@ -133,14 +137,22 @@ Item {
     property string settingsFrom: "library"
     property bool exitConfirmOpen: false
     property int exitConfirmChoice: 0
-    readonly property int powerIndex: gearIndex + 1
+    // Índices de la barra con mando: 0–3 pestañas, luego «Añadir» (solo en Biblioteca), el aviso de
+    // actualización (si hay) y el Menú rápido, que es el último.
+    readonly property int powerIndex: menuIndex
     property string downloadsFrom: "library"
     property bool addOpen: false
     property string addImportPath: ""
     property string addedGameId: ""
-    readonly property int updateIndex: page === "library" ? 4 : 3
-    readonly property int gearIndex: updateIndex + (suiteNotice.available ? 1 : 0)
+    readonly property int viewAllIndex: page === "library" ? 4 : -1
+    readonly property int addIndex: page === "library" ? 5 : -1
+    readonly property int updateIndex: page === "library" ? 6 : 4
+    readonly property int menuIndex: updateIndex + (suiteNotice.available ? 1 : 0)
+    readonly property int gearIndex: menuIndex
+    // Efecto cristal de la barra (Ajustes → Apariencia); se apaga mientras haya un juego abierto.
+    readonly property Item glassBackdrop: api.glassEffect && !api.gameRunning ? gameBackdrop : null
     readonly property alias suiteUpdateNotice: suiteNotice
+    readonly property Item headerBar: header        // la bienvenida lleva el logo hasta aquí
     SuiteUpdateNotice {
         id: suiteNotice
         anchors.fill: parent
@@ -157,14 +169,16 @@ Item {
         selectById(addedGameId)
         addedGameId = ""
     }
-    readonly property bool mainNavVisible: page === "home" || page === "library" || page === "all" || page === "store"
+    readonly property bool mainNavVisible: page === "home" || page === "library" || page === "all" || page === "store" || page === "downloads"
+    readonly property bool footerVisible: mainNavVisible && page !== "downloads"      // Descargas tiene su propia ayuda de botones
     readonly property var mainNavTabs: [
-        {key:"home", label:qsTr("Inicio")}, {key:"library", label:qsTr("Biblioteca")}, {key:"store", label:qsTr("Tienda")}
+        {key:"home", label:qsTr("Inicio")}, {key:"library", label:qsTr("Biblioteca")}, {key:"store", label:qsTr("Catálogo")},
+        {key:"downloads", label:qsTr("Descargas")}
     ]
     onPageChanged: { mainNavIndex = -1; searchFocus = false; searchOpen = false }
     function focusMainNav(preferStore) {
         searchFocus = false
-        mainNavIndex = preferStore === true || page === "store" ? 2 : page === "home" ? 0 : 1
+        mainNavIndex = page === "downloads" ? 3 : page === "store" ? 2 : page === "home" ? 0 : 1
         lib.forceActiveFocus()
     }
     function activateMainNav(i) {
@@ -172,10 +186,11 @@ Item {
         if (i === 0) openHome()
         else if (i === 1) openLibrary()
         else if (i === 2) openStore()
-        else if (i === powerIndex) requestExit()
+        else if (i === 3) openDownloads()
+        else if (i === menuIndex) quickMenu.show()
         else if (suiteNotice.available && i === updateIndex) suiteNotice.activate()
-        else if (i === 3 && page === "library") openAddGame()
-        else openSettings()
+        else if (i === addIndex) openAddGame()
+        else if (i === viewAllIndex) openAll()
     }
     function handleMainNav(key) {
         if (mainNavIndex < 0) return false
@@ -221,6 +236,7 @@ Item {
     function closeArt() { page = "library"; lib.forceActiveFocus() }
     function openDownloads() {
         if (page !== "downloads") downloadsFrom = page
+        remember("downloads")
         page = "downloads"; downloads.forceActiveFocus()
     }
     function restorePage(from) {
@@ -232,7 +248,7 @@ Item {
         else if (from === "settings") settings.forceActiveFocus()
         else lib.forceActiveFocus()
     }
-    function closeDownloads() { restorePage(downloadsFrom); pollDownloads() }
+    function closeDownloads() { if (!backSection()) restorePage(downloadsFrom); pollDownloads() }
     Timer { interval: 2000; repeat: true; running: api.ok && lib.visible && lib.page !== "downloads"; triggeredOnStart: true; onTriggered: lib.pollDownloads() }
     function openSettings() {
         if (page !== "settings") settingsFrom = page
@@ -251,7 +267,7 @@ Item {
         sfx.play("confirm")
         lib.closeRequested()
     }
-    function openAll() { if (!api.games.length) return; page = "all"; allGames.selId = current ? current.id : ""; allGames.rebuild(); lib.forceActiveFocus() }
+    function openAll() { if (!api.games.length) return; remember("all"); page = "all"; allGames.selId = current ? current.id : ""; allGames.rebuild(); lib.forceActiveFocus() }
     // ---- menú contextual del juego (X / clic derecho / M)
     GameActions { id: gameActions }
     function menuItems(g) { return gameActions.entries(g) }
@@ -326,9 +342,25 @@ Item {
         portDialog.show(g.updateAvailable, g.name, g.id)
     }
     function openKeyboard() { searchFocus = false; searchOpen = false; vkb.show(searchText) }
-    function openLibrary() { page = "library"; lib.forceActiveFocus() }
-    function openHome() { page = "home"; lib.forceActiveFocus() }
-    function openStore() { page = "store"; bigStoreView.open(); bigStoreView.forceActiveFocus() }
+    // ---- historial: B vuelve a la sección anterior (Inicio → Biblioteca → Catálogo → Descargas, en el orden en que llegaste)
+    readonly property var sectionPages: ["home", "library", "store", "downloads", "all"]
+    property var sectionHistory: []
+    function remember(next) {
+        if (page === next || sectionPages.indexOf(page) < 0) return
+        sectionHistory = sectionHistory.filter(p => p !== page).concat([page]).slice(-12)
+    }
+    function backSection() {
+        const list = sectionHistory.slice()
+        let prev = list.pop()
+        while (prev && prev === page) prev = list.pop()
+        sectionHistory = list
+        if (prev) { restorePage(prev); if (prev === "store") bigStoreView.open(); return true }
+        if (page !== "home") { openHome(); return true }
+        return false
+    }
+    function openLibrary() { remember("library"); page = "library"; lib.forceActiveFocus() }
+    function openHome() { remember("home"); page = "home"; lib.forceActiveFocus() }
+    function openStore() { remember("store"); page = "store"; bigStoreView.open(); bigStoreView.forceActiveFocus() }
     function openLocalFromHome(id, thenPlay) {
         const at = api.games.findIndex(g => g.id === id)
         if (at < 0) return
@@ -486,12 +518,11 @@ Item {
         if (page === "art") closeArt()
         else if (page === "downloads") closeDownloads()
         else if (page === "settings") closeSettings()
-        else if (page === "all") openLibrary()
         else if (detailsOpen) closeDetails()
         else if (page === "home" && home.detail) home.closeCatalogDetails()
-        else if (page === "home") openLibrary()
         else if (showSystem) showSystem = false
         else if (searchOpen || searchText) { searchText = ""; searchOpen = false; lib.forceActiveFocus() }
+        else backSection()
     }
     function duration(secs) {
         const m = Math.round(secs / 60)
@@ -541,8 +572,13 @@ Item {
     Connections {
         target: api
         function onPadKey(k) {
+            mouseIdle.stop()                              // al usar el mando, el ratón vuelve a dormirse
+
             if (intro.active) { intro.skip(); return }
             if (suiteNotice.pad(k)) return
+            // Start abre y cierra el Menú rápido en todo Big Mode (el botón Guía queda libre para el sistema).
+            if (quickMenu.open) { lib.padSound(k === "START" ? "B" : k); quickMenu.pad(k); return }
+            if (k === "START" && !lib.exitConfirmOpen && !api.covered && !vkb.open && !portDialog.open && !lib.addOpen) { lib.padSound("X"); quickMenu.show(); return }
             if (lib.exitConfirmOpen) {
                 if (k === "l" || k === "r") { lib.exitConfirmChoice = lib.exitConfirmChoice === 0 ? 1 : 0; sfx.play("move") }
                 else if (k === "A") lib.finishExitConfirmation()
@@ -554,9 +590,9 @@ Item {
             if (vkb.open) { vkb.pad(k); return }
             if (lib.addOpen) return
             if (ctxMenu.open) { ctxMenu.pad(k); return }
-            if (k === "START" && transferBar.visible && lib.page !== "downloads") { lib.openDownloads(); return }
             if (lib.handleMainNav(k)) return
-            if (k === "SELECT" && lib.mainNavVisible && !home.detail && !bigStoreView.detail) { lib.focusMainNav(true); return }
+            // Select lleva a la barra superior desde cualquier sección (↑ desde la primera fila también llega).
+            if (k === "SELECT" && lib.mainNavVisible && !home.detail && !bigStoreView.detail) { lib.focusMainNav(); return }
             if (lib.page === "store") { bigStoreView.pad(k); return }
             if (lib.searchFocus) {
                 if (k === "A") lib.openKeyboard()
@@ -566,7 +602,6 @@ Item {
             }
             if (lib.page === "art") { artEditor.pad(k); return }
             if (lib.page === "downloads") { downloads.pad(k); return }
-            if (k === "START" && lib.dlBusy + lib.dlFailed > 0) { lib.openDownloads(); return }
             if (lib.page === "settings") { settings.pad(k); return }
             if (lib.page === "all") { allGames.pad(k); return }
             if (lib.page === "home") {
@@ -576,6 +611,10 @@ Item {
                 else if (k === "u") home.nav("up")
                 else if (k === "d") home.nav("down")
                 else if (k === "A") home.accept()
+                else if (k === "LB") home.nav("tabprev")
+                else if (k === "RB") home.nav("tabnext")
+                else if (k === "LT") home.nav("featprev")
+                else if (k === "RT") home.nav("featnext")
                 else if (k === "B") lib.back()
                 return
             }
@@ -612,6 +651,7 @@ Item {
             return
         }
         lib.keySound(e)
+        if (e.key === Qt.Key_M && (e.modifiers & Qt.ControlModifier)) { quickMenu.toggle(); e.accepted = true; return }
         if (portDialog.open) { e.accepted = portDialog.key(e); return }
         if (ctxMenu.open) { e.accepted = ctxMenu.key(e); return }
         if (vkb.open) { e.accepted = vkb.key(e); return }
@@ -624,7 +664,7 @@ Item {
         }
         if (mainNavVisible && (e.modifiers & Qt.ControlModifier)) {
             const i = [Qt.Key_1, Qt.Key_2, Qt.Key_3, Qt.Key_4].indexOf(e.key)
-            if (i >= 0) { activateMainNav(i === 3 ? gearIndex : i); e.accepted = true; return }
+            if (i >= 0) { activateMainNav(i); e.accepted = true; return }
             if (e.key === Qt.Key_O && page === "library") { openAddGame(); e.accepted = true; return }
         }
         if (searchOpen) return                              // el campo de texto maneja el teclado
@@ -636,6 +676,10 @@ Item {
             else if (e.key === Qt.Key_Up) home.nav("up")
             else if (e.key === Qt.Key_Down) home.nav("down")
             else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) home.accept()
+            else if (e.key === Qt.Key_Tab) home.nav(e.modifiers & Qt.ShiftModifier ? "tabprev" : "tabnext")
+            else if (e.key === Qt.Key_Backtab) home.nav("tabprev")
+            else if (e.key === Qt.Key_PageUp) home.nav("featprev")
+            else if (e.key === Qt.Key_PageDown) home.nav("featnext")
             else if (e.key === Qt.Key_Escape) back()
             else { e.accepted = false; return }
             e.accepted = true
@@ -669,7 +713,8 @@ Item {
     Item {
         id: gameBackdrop
         anchors.fill: parent
-        opacity: (lib.page === "home" || lib.page === "store") || (lib.page === "all" && allGames.viewMode === "list") ? 0 : 1   // en la lista cada fila lleva su propio hero
+        // El arte del juego elegido solo se ve en la estantería (Biblioteca); las demás pantallas usan el fondo de Omnia.
+        opacity: lib.page === "library" ? 1 : 0
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.InOutQuad } }
         OmniaBackdrop {
@@ -755,6 +800,14 @@ Item {
         host: lib
     }
 
+    OmniaQuickMenu {
+        id: quickMenu
+        host: lib
+        onOpenChanged: if (!open) lib.restorePage(lib.page)
+        onSettingsRequested: lib.openSettings()
+        onDesktopRequested: lib.closeRequested()
+    }
+
     OmniaLibraryHero {
         id: hero
         host: lib
@@ -772,15 +825,15 @@ Item {
         z: 15
         anchors {
             left: parent.left; right: parent.right
-            bottom: lib.mainNavVisible ? footer.top : parent.bottom
-            margins: lib.s * 48; bottomMargin: lib.mainNavVisible ? lib.s * 23 : lib.s * 12
+            bottom: lib.footerVisible ? footer.top : parent.bottom
+            margins: lib.s * 48; bottomMargin: lib.footerVisible ? lib.s * 23 : lib.s * 12
         }
         visible: !!current && !intro.active && !ctxMenu.open && !vkb.open && !portDialog.open && !lib.addOpen
         jobs: lib.dlJobs
         uiScale: lib.s * 1.30
         ink: lib.ink
         accent: lib.ring
-        shortcutHint: lib.padOn ? "START" : "F8"
+        shortcutHint: lib.padOn ? qsTr("Descargas en la barra") : "F8"
         onClicked: if (lib.page !== "downloads") lib.openDownloads()
     }
     Shortcut {
@@ -792,7 +845,7 @@ Item {
     // ================= pie con la guía de botones =================
     Item {
         id: footer
-        visible: lib.mainNavVisible
+        visible: lib.footerVisible
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: lib.s * 48; rightMargin: lib.s * 48; bottomMargin: lib.s * 34 }
         height: lib.s * 42
         Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: -lib.s * 18 } height: 1; color: Qt.rgba(1, 1, 1, 0.12) }
@@ -823,12 +876,15 @@ Item {
                 label: lib.page === "store" && bigStoreView.detail ? qsTr("Desplazar ficha · Cambiar acción")
                     : lib.page === "home" || lib.page === "store" ? qsTr("Navegar") : qsTr("Cambiar juego") }
             Hint { visible: lib.page === "library" || lib.page === "all"; padKeys: lib.padOn ? ["LB", "RB"] : []; glyph: "Tab"; label: lib.page === "all" ? qsTr("Consola") : qsTr("Filtrar") }
-            Hint { visible: lib.page === "library"; padKeys: lib.padOn ? ["LT", "RT"] : []; glyph: "Re Pág / Av Pág"; label: qsTr("Página") }
+            Hint { visible: lib.page === "library"; padKeys: lib.padOn ? ["LT", "RT"] : []; glyph: qsTr("RePág / AvPág"); label: qsTr("Página") }
             Hint { visible: lib.page === "library"; padKeys: lib.padOn ? ["Y"] : []; glyph: "V"; label: qsTr("Ver todos") }
             Hint { visible: lib.page === "all"; padKeys: lib.padOn ? ["Y"] : []; glyph: "L"; label: qsTr("Cuadrícula/Lista") }
-            Hint { visible: lib.page === "all"; padKeys: lib.padOn ? ["START"] : []; glyph: "G"; label: qsTr("Agrupar") }
-            Hint { visible: lib.padOn && !bigStoreView.detail; padKeys: ["SELECT"]; label: lib.page === "store" ? qsTr("Barra superior") : qsTr("Ir a Tienda") }
-            Hint { visible: lib.page === "store" && !bigStoreView.detail; padKeys: lib.padOn ? ["LB", "RB"] : []; glyph: "Tab"; label: qsTr("Tiendas") }
+            Hint { visible: lib.page === "all"; padKeys: lib.padOn ? ["LT"] : []; glyph: "O"; label: qsTr("Ordenar") }
+            Hint { visible: lib.page === "all"; padKeys: lib.padOn ? ["RT"] : []; glyph: "G"; label: qsTr("Agrupar") }
+            Hint { visible: lib.padOn && !bigStoreView.detail; padKeys: ["SELECT"]; label: qsTr("Barra superior") }
+            Hint { visible: lib.padOn; padKeys: ["START"]; label: qsTr("Menú rápido") }
+            Hint { visible: (lib.page === "store" && !bigStoreView.detail) || (lib.page === "home" && !home.detail); padKeys: lib.padOn ? ["LB", "RB"] : []; glyph: "Tab"; label: qsTr("Tiendas") }
+            Hint { visible: lib.page === "home" && !home.detail && home.featured.length > 1; padKeys: lib.padOn ? ["LT", "RT"] : []; glyph: qsTr("RePág / AvPág"); label: qsTr("Destacado") }
             Hint { visible: lib.page === "store" && !bigStoreView.detail; padKeys: lib.padOn ? ["X"] : []; glyph: "/"; label: qsTr("Buscar") }
             Hint { visible: lib.page === "store" && !bigStoreView.detail && !bigStoreView.contextGame; padKeys: lib.padOn ? ["Y"] : []; glyph: "Y"; label: qsTr("Descargas") }
             Hint { visible: lib.page === "store" && !!bigStoreView.contextGame; padKeys: lib.padOn ? ["Y"] : []; glyph: "M"; label: qsTr("Menú") }
@@ -850,7 +906,7 @@ Item {
         x: lib.contentInset - lib.s * 48; y: lib.s * 92
         width: lib.width - x - lib.s * 40
         height: lib.height - y - lib.s * 112 - (transferBar.visible ? transferBar.height + lib.s * 15 : 0)
-        onCloseRequested: lib.openLibrary()
+        onCloseRequested: lib.backSection()
         onPlayRequested: function(g) { lib.play(g) }
         onDetailsRequested: function(g) { lib.selectById(g.id); lib.openDetails() }
         onSelectionChanged2: function(g) { lib.selectById(g.id) }
@@ -944,11 +1000,13 @@ Item {
         ink2: lib.ink2
         surface: lib.surface
         accent: lib.accent
+        onHeaderRequested: lib.focusMainNav()
         onOpenLocalGame: function(id) { lib.openLocalFromHome(id) }
         onPlayLocalGame: function(id) { lib.openLocalFromHome(id, true) }
         onOpenSection: function(section) {
             if (section === "settings") lib.openSettings()
             else if (section === "system") lib.showSystem = true
+            else if (section === "store") lib.openStore()
             else if (section === "favorites" && api.games.some(g => g.fav && !g.hidden)) { lib.openLibrary(); lib.setFilter("fav") }
             else lib.openLibrary()
         }
@@ -1129,4 +1187,25 @@ Item {
     property bool padSoundsArmed: false
     Timer { interval: 4000; running: true; onTriggered: lib.padSoundsArmed = true }
     Connections { target: lib.api; function onPadOnChanged() { if (lib.padSoundsArmed && !intro.active) sfx.play(lib.api.padOn ? "pad-on" : "pad-off") } }
+
+    // Capa sobre todo Big Mode mientras el ratón duerme: recibe el hover (así nada queda resaltado bajo el puntero oculto)
+    // y despierta el ratón al moverlo, sin dejar pasar ese primer movimiento ni clic.
+    MouseArea {
+        id: mouseShield
+        anchors.fill: parent
+        z: 100000
+        enabled: lib.pointerAsleep
+        hoverEnabled: true
+        acceptedButtons: Qt.AllButtons
+        cursorShape: Qt.BlankCursor
+        property point last: Qt.point(-1, -1)
+        function wake(x, y) {
+            if (last.x < 0) { last = Qt.point(x, y); return }                    // primera posición conocida: solo se anota
+            if (Math.abs(x - last.x) + Math.abs(y - last.y) >= 3) mouseIdle.restart()   // un temblor del sensor no despierta
+        }
+        onEnabledChanged: last = Qt.point(-1, -1)
+        onPositionChanged: function(mouse) { wake(mouse.x, mouse.y) }
+        onPressed: function(mouse) { mouseIdle.restart() }
+        onWheel: function(wheel) { mouseIdle.restart(); wheel.accepted = false }
+    }
 }

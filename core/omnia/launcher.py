@@ -76,6 +76,9 @@ def launch(port: dict, gid: str, env: dict | None = None) -> subprocess.Popen:
     # elevation is blocked by omnia.service's NoNewPrivileges=true. Extract to
     # a temporary directory instead; this keeps the service hardening enabled.
     process_env["APPIMAGE_EXTRACT_AND_RUN"] = "1"
+    # GameMode de Feral (entrega de ajustes): solo para lo que Omnia lanza directamente; si no está instalado, no se usa
+    if process_env.pop("OMNIA_GAMEMODE", "") == "1" and shutil.which("gamemoderun") and os.path.basename(argv[0]) != "gamemoderun":
+        argv = ["gamemoderun", *argv]
     if process_env.pop("OMNIA_MANGOHUD", "") == "1":
         mangohud = shutil.which("mangohud")
         if not mangohud:

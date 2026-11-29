@@ -44,11 +44,24 @@ Item {
         if (set.tab === 0) {
             H(qsTr("Aplicación"))
             out.push({ id: "lang", kind: "choice", label: qsTr("Idioma"), desc: qsTr("Los textos de Omnia se mostrarán en el idioma seleccionado."), text: a.language === "en" ? "English" : qsTr("Español") })
+            out.push({ id: "cur", kind: "choice", label: qsTr("Moneda de los precios"),
+                       desc: qsTr("Steam muestra el precio de tu país; lo que llega en otra moneda se convierte con el cambio del día y lleva «≈». ←/→ cambia."),
+                       text: a.currencyAuto ? qsTr("Automática (%1)").arg(a.currencySystem) : a.currencyName(a.currency) })
             out.push({ id: "anim", kind: "toggle", label: qsTr("Fondo animado"), desc: qsTr("Puntos y líneas con los colores del juego. Se detiene mientras juegas."), on: a.animatedBackground })
             out.push({ id: "upd", kind: "toggle", label: qsTr("Buscar actualizaciones de ports"), desc: qsTr("Avisa cuando un port instalado desde el catálogo tiene una versión nueva. Nunca se actualiza sin que lo confirmes."), on: a.updateCheck })
             out.push(a.mangohudInstalled || a.mangohud
                 ? { id: "mango", kind: "toggle", label: qsTr("Monitor de rendimiento en los juegos"), desc: qsTr("Muestra FPS, GPU, CPU, VRAM y RAM en una sola línea, con el estilo de Omnia."), on: a.mangohud }
                 : { id: "mangoinfo", kind: "info", label: qsTr("Monitor de rendimiento en los juegos"), desc: qsTr("Necesita MangoHud: instálalo desde el gestor de paquetes.") })
+            H(qsTr("Juegos"))
+            const gm = a.gameModeSettings || {}
+            out.push({ id: "gm", kind: "toggle", label: qsTr("Modo juego"), desc: qsTr("Pausa descargas y aplica el perfil de energía mientras juegas con un juego abierto desde Omnia."), on: gm.enabled !== false })
+            if (gm.enabled !== false) {
+                out.push({ id: "gmprofile", kind: "choice", label: qsTr("Perfil de energía al jugar"),
+                           desc: qsTr("«Ahorro de energía» baja la temperatura; «Rendimiento» da más FPS pero calienta más."), text: a.gameProfileLabel(gm.profile || "") })
+                out.push(gm.feral_installed
+                    ? { id: "gmferal", kind: "toggle", label: qsTr("GameMode (Feral)"), desc: qsTr("Optimiza la CPU mientras juegas, en los juegos que Omnia abre directamente."), on: gm.feral !== false }
+                    : { id: "gmferalinfo", kind: "info", label: qsTr("GameMode (Feral)"), desc: qsTr("No está instalado. Instala el paquete «gamemode» para usarlo.") })
+            }
             H(qsTr("Biblioteca"))
             out.push({ id:"store-root", kind:"action", label:qsTr("Carpeta de instalación"),
                        desc:a.installRoot || qsTr("Elige una carpeta existente para instalar juegos."), text:qsTr("Cambiar") })
@@ -114,7 +127,7 @@ Item {
         } else {
             const accounts = set.storeAccounts
             H(qsTr("Cuentas de tiendas"))
-            for (const id of ["steam", "epic", "gog", "amazon"]) {
+            for (const id of accounts.allStores) {
                 const account = accounts.status(id)
                 const pending = accounts.requesting === id || accounts.connecting === id
                 const confirm = set.pendingDisconnect === id
@@ -124,13 +137,23 @@ Item {
                     : !account ? qsTr("Estado sin consultar.")
                     : !account.available ? qsTr("La tienda no está disponible en este equipo.")
                     : account.logged_in ? (account.account || qsTr("Conectada")) : qsTr("Sin conectar")
+                // Una sola fila por tienda: el botón principal y, si aplica, un segundo botón al lado
+                // (abrir el inicio de sesión en tu navegador, o cancelar el que está en curso). ←/→ eligen el botón.
+                const alt = browser ? { id: "store-cancel", text: qsTr("Cancelar") }
+                    : (id === "epic" && account?.available && !account.logged_in && !pending) ? { id: "store-window", text: qsTr("Ventana de Omnia") }
+                    : (id !== "steam" && !account?.web_login && account?.available && !account.logged_in && !pending) ? { id: "store-browser", text: qsTr("En el navegador") } : null
                 out.push({ id:"store-account", store:id, kind:pending || !account?.available ? "info" : "action",
-                    label:accounts.names[id], desc:desc,
+                    label:accounts.names[id], desc:desc, alt:alt,
                     text:confirm ? qsTr("Confirmar desconexión") : browser ? qsTr("Pegar retorno")
                          : account?.logged_in ? qsTr("Desconectar") : qsTr("Conectar") })
-                if (browser) out.push({id:"store-cancel", kind:"action", label:qsTr("Inicio de sesión del navegador"), text:qsTr("Cancelar")})
-                else if (id !== "steam" && account?.available && !account.logged_in && !pending)
-                    out.push({id:"store-browser", store:id, kind:"action", label:qsTr("Conectar %1 en el navegador").arg(accounts.names[id]), text:qsTr("Abrir")})
+            }
+            // Ubisoft y EA (entrega 6): su lanzador oficial en Wine — dónde está, o instalarlo en la ruta de instalación
+            for (const lid of ["ubisoft", "ea"]) {
+                const l = accounts.launchers[lid]
+                if (!l) continue
+                const busy = !!(l.job && (l.job.state === "downloading" || l.job.state === "installing"))
+                out.push({ id: "store-launcher", store: lid, kind: busy ? "info" : "action", label: l.name, desc: accounts.launcherText(lid),
+                           text: l.installed ? qsTr("Abrir") : qsTr("Instalar") })
             }
             out.push({id:"store-refresh", kind:"action", label:qsTr("Estado de las cuentas"), text:qsTr("Actualizar")})
             if (accounts.message) out.push({id:"store-message", kind:"info", label:accounts.message})
@@ -167,7 +190,10 @@ Item {
 
     // ---------------- acciones ----------------
     function clampStep(r, dir) { return Math.max(r.min, Math.min(r.max, r.value + dir * r.step)) }
+    property bool altFocus: false            // en una fila con dos botones, el foco está en el segundo
+    onCurChanged: altFocus = false
     function adjust(r, dir) {
+        if (r.kind === "action" && r.alt) { set.altFocus = dir < 0; set.play("move"); return }
         if (r.kind === "slider") {
             const v = set.clampStep(r, dir)
             if (v === r.value) return
@@ -187,7 +213,17 @@ Item {
     function cycle(r, dir) {
         const a = set.api
         if (r.id === "lang") a.setLanguage(a.language === "en" ? "es" : "en", function(st, b) { set.saved(st, b, qsTr("Idioma guardado.")) })
-        else if (r.id === "pack") {
+        else if (r.id === "gmprofile") {
+            const vals = ["", "power-saver", "performance"]
+            const i = Math.max(0, vals.indexOf((a.gameModeSettings || {}).profile || ""))
+            a.setGameMode({ profile: vals[(i + dir + vals.length) % vals.length] }, function(st, b) { set.saved(st, b, qsTr("Perfil guardado.")); if (st === 200) set.play("move") })
+        } else if (r.id === "cur") {
+            // «Automática» y luego las monedas, las principales primero (COP, MXN, USD)
+            const codes = [""].concat((a.currencies || []).map(function(c) { return c.code }))
+            const i = a.currencyAuto ? 0 : Math.max(0, codes.indexOf(a.currency))
+            const next = codes[(i + dir + codes.length) % codes.length]
+            a.setCurrency(next, function(st, b) { set.saved(st, b, qsTr("Moneda guardada.")); if (st === 200) set.play("move") })
+        } else if (r.id === "pack") {
             const packs = a.uiSoundPacks || []
             if (packs.length < 2) { set.note(qsTr("No hay otros paquetes instalados.")); return }
             const i = Math.max(0, set.indexOfId(packs, "id", a.uiSoundPack))
@@ -211,10 +247,17 @@ Item {
     }
     function activate(r) {
         const a = set.api
+        if (set.altFocus && r.alt) { set.altFocus = false; set.activate({ id: r.alt.id, store: r.store }); return }
         switch (r.id) {
         case "store-root": set.host.chooseStoreInstallRoot(message => set.note(message)); break
         case "store-refresh": set.storeAccounts.refreshStores(); break
+        case "store-launcher": {
+            const l = set.storeAccounts.launchers[r.store]
+            if (l && l.installed) set.storeAccounts.openLauncher(r.store); else set.storeAccounts.installLauncher(r.store)
+            break
+        }
         case "store-browser": set.storeAccounts.startLink(r.store, true); break
+        case "store-window": set.storeAccounts.startLink(r.store, false); break
         case "store-cancel": set.storeAccounts.linking = ""; set.storeAccounts.pasted = ""; break
         case "store-account": {
             const accounts = set.storeAccounts
@@ -226,7 +269,7 @@ Item {
                 else set.pendingDisconnect = r.store
             } else {
                 set.pendingDisconnect = ""
-                accounts.startLink(r.store, false)
+                accounts.startLink(r.store, r.store === "epic")      // Epic: su captcha solo funciona en el navegador del sistema
             }
             break
         }
@@ -235,7 +278,9 @@ Item {
         case "mango": a.setMangohud(!r.on, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
         case "scan": a.call("POST", "/library/refresh", function(st) { a.refresh(); a.notify(st === 200 ? qsTr("Biblioteca actualizada.") : qsTr("No se pudo actualizar la biblioteca.")) }); set.play("confirm"); break
         case "snd": a.uiSounds = !r.on; a.setSounds({ enabled: !r.on }, function(st, b) { set.saved(st, b); set.play("toggle") }); break
-        case "pack": case "lang": case "out": case "in": case "pfam": set.cycle(r, 1); break
+        case "gm": a.setGameMode({ enabled: !r.on }, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
+        case "gmferal": a.setGameMode({ feral: !r.on }, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
+        case "pack": case "lang": case "cur": case "gmprofile": case "out": case "in": case "pfam": set.cycle(r, 1); break
         case "sndtest": set.runSoundTest(); break
         case "myname": {
             let pending = a.displayName
@@ -359,7 +404,8 @@ Item {
         currentIndex: set.cur
         boundsBehavior: Flickable.StopAtBounds
         highlightFollowsCurrentItem: false
-        onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+        SmoothScroll { id: smoothList; view: list; margin: set.s * 12 }
+        onCurrentIndexChanged: smoothList.show(currentIndex)
         delegate: Item {
             id: row
             required property var modelData
@@ -390,8 +436,21 @@ Item {
                     fillMode: Image.PreserveAspectFit
                     sourceSize: Qt.size(160, 160)
                 }
+                Rectangle {        // segundo botón de la fila (p. ej. «En el navegador»)
+                    id: altBox
+                    visible: !!row.modelData.alt
+                    anchors { right: ctrl.left; rightMargin: set.s * 12; verticalCenter: parent.verticalCenter }
+                    width: visible ? altText.implicitWidth + set.s * 44 : 0; height: set.s * 52; radius: height / 2
+                    readonly property bool focused: row.focusRow && set.altFocus
+                    color: focused ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.08)
+                    border.width: focused ? Math.max(2, set.s * 3) : 1
+                    border.color: focused ? set.host.ink : Qt.rgba(1, 1, 1, 0.20)
+                    Text { id: altText; anchors.centerIn: parent; text: row.modelData.alt ? row.modelData.alt.text : ""; color: set.host.ink; font.family: set.host.uiFont; font.pixelSize: set.s * 22 }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                        onClicked: { set.cur = row.index; set.altFocus = true; set.activate(row.modelData) } }
+                }
                 Column {
-                    anchors { left: accountLogo.right; right: ctrl.left; verticalCenter: parent.verticalCenter; leftMargin: accountLogo.visible ? set.s * 22 : 0; rightMargin: set.s * 16 }
+                    anchors { left: accountLogo.right; right: altBox.visible ? altBox.left : ctrl.left; verticalCenter: parent.verticalCenter; leftMargin: accountLogo.visible ? set.s * 22 : 0; rightMargin: set.s * 16 }
                     spacing: set.s * 2
                     Text { width: parent.width; text: row.modelData.label; elide: Text.ElideRight; color: set.host.ink; font.family: set.host.uiFont; font.pixelSize: set.s * 26; font.weight: Font.DemiBold }
                     Text { visible: !!row.modelData.desc; width: parent.width; text: row.modelData.desc || ""; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; color: set.host.ink2; font.family: set.host.uiFont; font.pixelSize: set.s * 19 }
@@ -416,7 +475,8 @@ Item {
                         implicitWidth: Math.min(set.s * 460, choiceRow.implicitWidth + set.s * 44)
                         width: implicitWidth; height: parent.height; radius: height / 2
                         color: row.modelData.kind === "action" ? set.host.accent : Qt.rgba(1, 1, 1, 0.08)
-                        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.20)
+                        border.width: row.focusRow && row.modelData.alt && !set.altFocus ? Math.max(2, set.s * 3) : 1
+                        border.color: row.focusRow && row.modelData.alt && !set.altFocus ? set.host.ink : Qt.rgba(1, 1, 1, 0.20)
                         Row {
                             id: choiceRow; anchors.centerIn: parent; spacing: set.s * 14
                             Text { visible: row.modelData.kind === "choice"; text: "◀"; color: row.focusRow ? set.host.ink : set.host.ink2; font.pixelSize: set.s * 18; anchors.verticalCenter: parent.verticalCenter }

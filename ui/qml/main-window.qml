@@ -5,8 +5,8 @@ import QtQuick.Window
 Window {
     id: win
     color: "transparent"
-    visible: false; visibility: Window.FullScreen; width: Screen.width; height: Screen.height; title: "Omnia BigMode"
+    width: Screen.width; height: Screen.height; title: "Omnia BigMode"
     // app_id «org.omnia.bigmode.qml6» (ver manager-window.qml): coincide con StartupWMClass de org.omnia.bigmode.desktop
-    Component.onCompleted: { Qt.application.domain = "bigmode.omnia.org"; win.visible = true }
+    Component.onCompleted: { Qt.application.domain = "bigmode.omnia.org"; win.visibility = Window.FullScreen }   // se muestra ya a pantalla completa
     OmniaLibrary { anchors.fill: parent; onCloseRequested: Qt.quit() }
 }

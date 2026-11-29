@@ -169,10 +169,25 @@ class Maquina(unittest.TestCase):
         self.assertEqual((self.fz.calls, self.pw.calls), ([], []))
 
     def test_lista_y_perfil_configurables(self):
-        m = self.make({"game_mode": {"freeze": ["miapp"], "profile": "balanced"}})
+        m = self.make({"game_mode": {"freeze": ["miapp"], "profile": "power-saver"}})
         m.update(["J"]); m.update(["J"])
         self.assertEqual(self.fz.calls[0], ("freeze", ["miapp"]))
-        self.assertEqual(self.pw.calls[0], ("hold", "balanced"))
+        self.assertEqual(self.pw.calls[0], ("hold", "power-saver"))
+        self.assertEqual(settings({"game_mode": {"profile": "balanced"}})["profile"], "performance")   # no se puede retener
+
+    def test_sin_cambios_de_perfil(self):
+        m = self.make({"game_mode": {"profile": ""}})
+        m.update(["J"]); m.update(["J"])
+        self.assertTrue(m.active)
+        self.assertEqual(self.pw.calls, [])
+
+    def test_ajustes_nuevos_con_un_juego_abierto(self):
+        m = self.make()
+        m.update(["J"]); m.update(["J"])
+        m.configure({"game_mode": {"profile": "power-saver"}})                 # cambia el perfil al momento
+        self.assertEqual(self.pw.calls[-2:], [("release",), ("hold", "power-saver")])
+        m.configure({"game_mode": {"enabled": False}})                         # apagado: sale del modo juego
+        self.assertFalse(m.active)
 
     def test_sin_perfil_disponible_sigue_congelando(self):
         m = self.make()
@@ -205,6 +220,38 @@ class Maquina(unittest.TestCase):
 
 
 class ConApi(unittest.TestCase):
+    def test_ajuste_del_modo_juego_y_gamemode_de_feral(self):
+        from unittest import mock
+        from omnia.api import Api, ApiError
+        from omnia.store import Store
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        api = Api(Store(tmp / "cfg"), "t", [], scan_fn=lambda: [])
+        self.addCleanup(api.httpd.server_close)
+        seen = []
+        api.gamemode = type("G", (), {"configure": lambda _self, cfg: seen.append(cfg["game_mode"])})()
+        out = api.settings_game_mode({"_body": {"profile": "power-saver", "feral": True}})
+        self.assertEqual(out["game_mode"]["profile"], "power-saver")
+        self.assertEqual(seen[-1]["profile"], "power-saver")
+        self.assertEqual(api.settings({})["game_mode"]["profile"], "power-saver")
+        with mock.patch("shutil.which", return_value="/usr/bin/gamemoderun"):
+            self.assertEqual(api._gamemode_env(), {"OMNIA_GAMEMODE": "1"})
+            api.settings_game_mode({"_body": {"feral": False}})
+            self.assertEqual(api._gamemode_env(), {})
+        for bad in ({"profile": "balanced"}, {"enabled": "si"}, {}):
+            with self.assertRaises(ApiError):
+                api.settings_game_mode({"_body": bad})
+
+    def test_el_lanzador_envuelve_con_gamemoderun(self):
+        from unittest import mock
+        from omnia import launcher
+        with mock.patch("shutil.which", side_effect=lambda n: "/usr/bin/" + n if n == "gamemoderun" else None), \
+                mock.patch("subprocess.Popen") as popen:
+            launcher.launch({"launch": ["/juegos/juego"]}, "g", env={"OMNIA_GAMEMODE": "1"})
+        argv = popen.call_args.args[0]
+        self.assertEqual(argv[:2], ["gamemoderun", "/juegos/juego"])
+        self.assertNotIn("OMNIA_GAMEMODE", popen.call_args.kwargs["env"])
+
     def test_running_games_ignora_la_nube(self):
         from omnia.api import Api
         from omnia.store import Store

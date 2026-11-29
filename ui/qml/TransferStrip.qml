@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 
 Button {
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
     id: strip
     property var jobs: []
     property real uiScale: 1

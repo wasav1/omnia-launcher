@@ -24,6 +24,9 @@ Window {
             bigWindow.manager.bigModeWindow = null
             bigWindow.manager.desktopBackend.controlsEnabled = false
         }
+        // vuelve la app de escritorio (estaba oculta mientras Big Mode seguía abierto)
+        const desk = bigWindow.manager.Window.window
+        if (desk) { desk.show(); desk.raise(); desk.requestActivate() }
         bigWindow.destroy()
     }
 }
