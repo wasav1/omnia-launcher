@@ -187,6 +187,17 @@ class Logica(unittest.TestCase):
         self.assertEqual(s.feed(EV_KEY, BTN_EAST, 1, 0), ["A"])             # en Nintendo A es el botón derecho
         self.assertEqual(s.feed(EV_KEY, BTN_SOUTH, 1, 0), ["B"])
 
+    def test_boton_central_solo_con_pulsacion_corta(self):
+        p = PadLogic("xbox")
+        self.assertEqual(p.feed(EV_KEY, pad.BTN_MODE, 1, 10.0), [])          # al pulsarlo aún no se sabe si se mantendrá
+        self.assertEqual(p.feed(EV_KEY, pad.BTN_MODE, 0, 10.2), ["MODE"])    # toque corto: cuenta al soltar
+        self.assertEqual(p.feed(EV_KEY, pad.BTN_MODE, 1, 20.0), [])
+        self.assertEqual(p.feed(EV_KEY, pad.BTN_MODE, 2, 20.5), [])          # repetición del kernel mientras se mantiene
+        self.assertEqual(p.feed(EV_KEY, pad.BTN_MODE, 0, 26.0), [])          # mantenido (apagar el mando): nada
+        self.assertEqual(p.feed(EV_KEY, pad.BTN_MODE, 0, 27.0), [])          # soltar sin pulsar antes: nada
+        self.assertEqual(p.feed(EV_KEY, pad.BTN_MODE, 1, 30.0), [])
+        self.assertEqual(p.feed(EV_KEY, pad.BTN_MODE, 0, 30.0 + PadLogic.MODE_TAP), [])   # justo en el límite ya es mantener
+
     def test_hombros_y_start(self):
         p = PadLogic()
         self.assertEqual(p.feed(EV_KEY, BTN_TL, 1, 0), ["LB"])

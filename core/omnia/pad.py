@@ -182,6 +182,9 @@ def discover(devices_file: str = "/proc/bus/input/devices", dev_dir: str = "/dev
 class PadLogic:
     """Traduce eventos de evdev a teclas lógicas. Sin E/S ni reloj propio: el tiempo se pasa como argumento."""
     REPEAT_FIRST, REPEAT_NEXT = 0.40, 0.12
+    # Botón central: cuenta al soltarlo y solo si fue una pulsación corta. Mantenerlo (p. ej. para apagar el mando Xbox,
+    # o el menú del mando) no debe abrir Big Mode ni el menú contextual.
+    MODE_TAP = 0.6
     STICK, TRIGGER = 0.5, 0.5
 
     def __init__(self, layout: str = "xbox", deadzone: float = 0.15):
@@ -190,6 +193,7 @@ class PadLogic:
         self.src = {}                  # origen («stickx», «hatx», …) -> dirección activa o None
         self.held = {}                 # dirección -> instante del próximo repetido
         self.trig = {"LT": False, "RT": False}
+        self.mode_down = None          # instante en que se pulsó el botón central (None: suelto)
 
     def set_deadzone(self, deadzone: float) -> None:
         """La zona muerta del stick fija también cuánto hay que inclinarlo para navegar: 0,35 + zona muerta (con 0,15, el 0,5 de siempre)."""
@@ -217,6 +221,14 @@ class PadLogic:
     def feed(self, etype: int, code: int, value, now: float) -> list:
         """value: botones 0/1; ejes ya normalizados a [-1, 1] (gatillos a [0, 1])."""
         if etype == EV_KEY:
+            if code == BTN_MODE and code in self.buttons:
+                if value == 1:
+                    self.mode_down = now
+                    return []
+                if value == 0 and self.mode_down is not None:
+                    held, self.mode_down = now - self.mode_down, None
+                    return [self.buttons[code]] if held < self.MODE_TAP else []
+                return []                                   # repetición del kernel (2) o soltar sin pulsar antes
             return [self.buttons[code]] if value == 1 and code in self.buttons else []
         if etype != EV_ABS:
             return []
