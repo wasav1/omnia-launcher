@@ -143,11 +143,62 @@ GlassPanel {
                     onClicked: { cat.manager.exploreFilter = chip.modelData.k; grid.contentY = 0 } }
             }
         }
+        ComboBox {
+            id: consoleCombo
+            objectName: "consoleFilter"
+            visible: cat.consolesVisible
+            width: 176; height: Theme.size.chip + 2
+            model: cat.consoleOptions
+            textRole: "label"
+            currentIndex: Math.max(0, cat.consoleOptions.findIndex(o => o.slug === cat.manager.exploreConsole))
+            onActivated: index => cat.pickConsole(index)
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            contentItem: Row {
+                leftPadding: 12; rightPadding: 26; spacing: 6
+                LucideIcon { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; name: "gamepad-2"; color: cat.manager.exploreConsole ? Theme.color.accentLight : Theme.color.muted }
+                Text { anchors.verticalCenter: parent.verticalCenter; width: consoleCombo.width - 58; text: consoleCombo.displayText; elide: Text.ElideRight
+                       color: cat.manager.exploreConsole ? Theme.color.accentLight : Theme.color.soft
+                       font.family: Theme.font.family; font.pixelSize: Theme.font.size.small; font.weight: Font.DemiBold }
+            }
+            background: Rectangle {
+                radius: height / 2
+                color: cat.manager.exploreConsole ? Theme.color.accentSoft : Theme.color.inset
+                border.color: consoleCombo.activeFocus || consoleCombo.popup.visible || cat.manager.exploreConsole ? Theme.color.accent : Theme.color.glassBorder
+            }
+            indicator: LucideIcon { x: consoleCombo.width - width - 10; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; name: "chevron-down"; color: Theme.color.muted }
+            delegate: ItemDelegate {
+                id: consoleOption
+                required property var modelData
+                required property int index
+                width: consoleCombo.popup.width - 8; height: 30
+                highlighted: consoleCombo.highlightedIndex === index
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                contentItem: Text { text: consoleOption.modelData.label; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter; leftPadding: 4
+                                    color: consoleOption.index === consoleCombo.currentIndex ? Theme.color.accentLight : Theme.color.ink
+                                    font.family: Theme.font.family; font.pixelSize: Theme.font.size.small
+                                    font.weight: consoleOption.index === consoleCombo.currentIndex ? Font.DemiBold : Font.Normal }
+                background: Rectangle { radius: Theme.radius.sm - 4; color: consoleOption.highlighted ? Theme.color.accentSoft : "transparent" }
+            }
+            popup: Popup {
+                y: consoleCombo.height + 4
+                width: Math.max(consoleCombo.width, 200)
+                height: Math.min(contentItem.implicitHeight + 8, 380)
+                padding: 4
+                contentItem: ListView {
+                    clip: true; implicitHeight: contentHeight
+                    model: consoleCombo.popup.visible ? consoleCombo.delegateModel : null
+                    currentIndex: consoleCombo.highlightedIndex
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                }
+                background: Rectangle { radius: Theme.radius.md; color: "#F70E1622"; border.color: Theme.color.glassBorderStrong }
+            }
+        }
     }
 
     // ---------------- consolas de los ports (solo con «Todas» u «Omnia (ports)»)
-    // Fila horizontal de fichas que se desplaza sola hasta la elegida. Con teclado: Tab entra,
-    // ←/→ cambian de consola y la aplican al momento (como LB/RB en Big Mode), Inicio/Fin van a los extremos.
+    // Desplegable al final de la fila de tiendas. Con teclado: Tab llega a él, ↑/↓ cambian de consola
+    // y Espacio abre la lista.
     readonly property bool consolesVisible: (cat.manager.exploreFilter === "all" || cat.manager.exploreFilter === "omnia")
                                             && (cat.manager.catalogConsoles || []).length > 0
     readonly property var consoleOptions: [{ slug: "", label: qsTr("Todas las consolas") }].concat(
@@ -163,53 +214,14 @@ GlassPanel {
     function pickConsole(index) {
         const count = consoleOptions.length
         const i = Math.max(0, Math.min(count - 1, index))
-        consoleList.currentIndex = i
         if (cat.manager.exploreConsole !== consoleOptions[i].slug) {
             cat.manager.exploreConsole = consoleOptions[i].slug
             grid.contentY = 0
         }
     }
-    ListView {
-        id: consoleList
-        objectName: "consoleFilter"
-        anchors { left: parent.left; right: parent.right; top: sources.bottom; leftMargin: cat.pad; rightMargin: cat.pad; topMargin: visible ? 8 : 0 }
-        height: visible ? Theme.size.chip + 2 : 0
-        visible: cat.consolesVisible
-        orientation: ListView.Horizontal
-        spacing: 6
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        activeFocusOnTab: true
-        onCurrentIndexChanged: Qt.callLater(() => consoleList.positionViewAtIndex(consoleList.currentIndex, ListView.Contain))
-        model: cat.consoleOptions
-        currentIndex: Math.max(0, cat.consoleOptions.findIndex(o => o.slug === cat.manager.exploreConsole))
-        Keys.onLeftPressed: cat.pickConsole(currentIndex - 1)
-        Keys.onRightPressed: cat.pickConsole(currentIndex + 1)
-        Keys.onPressed: event => {
-            if (event.key === Qt.Key_Home) { cat.pickConsole(0); event.accepted = true }
-            else if (event.key === Qt.Key_End) { cat.pickConsole(count - 1); event.accepted = true }
-        }
-        WheelHandler { onWheel: event => consoleList.flick((event.angleDelta.y || event.angleDelta.x) * 8, 0) }
-        delegate: Rectangle {
-            id: consoleChip
-            required property var modelData
-            required property int index
-            readonly property bool selected: cat.manager.exploreConsole === modelData.slug
-            readonly property bool keyFocus: consoleList.activeFocus && consoleList.currentIndex === index
-            height: Theme.size.chip + 2; radius: height / 2
-            width: consoleLabel.implicitWidth + 22
-            color: selected ? Theme.color.accentSoft : (consoleMouse.containsMouse ? Theme.color.glassFill : "transparent")
-            border.color: selected || keyFocus ? Theme.color.accent : Theme.color.glassBorder
-            border.width: keyFocus ? 2 : 1
-            Text { id: consoleLabel; anchors.centerIn: parent; text: consoleChip.modelData.label; color: consoleChip.selected ? Theme.color.accentLight : Theme.color.soft; font.family: Theme.font.family; font.pixelSize: Theme.font.size.small; font.weight: Font.DemiBold }
-            MouseArea { id: consoleMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                onClicked: cat.pickConsole(consoleChip.index) }
-        }
-    }
-
     Item {
         id: notice
-        anchors { left: parent.left; right: parent.right; top: consoleList.bottom; leftMargin: cat.pad; rightMargin: cat.pad; topMargin: visible ? 8 : 0 }
+        anchors { left: parent.left; right: parent.right; top: sources.bottom; leftMargin: cat.pad; rightMargin: cat.pad; topMargin: visible ? 8 : 0 }
         height: visible ? Math.max(warning.implicitHeight, cancelLink.visible ? 28 : 0) : 0
         visible: !!cat.manager.onlineWarning || !!cat.manager.catalogLinkTargetId
         Text {

@@ -199,7 +199,7 @@ Window {
 
 @unittest.skipUnless(shutil.which('qml6'), 'Requiere qml6 para cargar el Catálogo')
 class CatalogConsoleFilterQml(unittest.TestCase):
-    """Fila de consolas del Catálogo: visible con Todas/Omnia, se elige con clic o ←/→ y pide platform=… al gestor."""
+    """Desplegable de consolas del Catálogo: visible con Todas/Omnia y pide platform=… al gestor."""
     def test_console_chips(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -239,22 +239,20 @@ Window {
         interval: 50; running: true
         onTriggered: {
             const list = find(cat, "consoleFilter")
-            if (!list || !list.visible) return fail("console row must be visible with Todas")
+            if (!list || !list.visible) return fail("console dropdown must be visible with Todas")
             const labels = cat.consoleOptions.map(o => o.label).join(",")
             if (labels !== "Todas las consolas,PS4,Switch,Rara") return fail("labels " + labels)
-            cat.pickConsole(2)
+            list.activated(2)
             if (fake.exploreConsole !== "switch") return fail("pick " + fake.exploreConsole)
-            list.forceActiveFocus()
-            list.Keys.rightPressed({ key: Qt.Key_Right, accepted: false })
-            if (fake.exploreConsole !== "zz") return fail("right " + fake.exploreConsole)
+            if (list.currentIndex !== 2 || list.displayText !== "Switch") return fail("display " + list.displayText)
             cat.pickConsole(99)
             if (fake.exploreConsole !== "zz") return fail("clamp end " + fake.exploreConsole)
             cat.pickConsole(0)
-            if (fake.exploreConsole !== "") return fail("todas " + fake.exploreConsole)
+            if (fake.exploreConsole !== "" || list.displayText !== "Todas las consolas") return fail("todas " + fake.exploreConsole)
             fake.exploreFilter = "steam"
-            if (list.visible) return fail("console row must hide for a store filter")
+            if (list.visible) return fail("console dropdown must hide for a store filter")
             fake.exploreFilter = "omnia"
-            if (!list.visible) return fail("console row must show for Omnia (ports)")
+            if (!list.visible) return fail("console dropdown must show for Omnia (ports)")
             Qt.exit(CHECKS_OK)
         }
     }
