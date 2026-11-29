@@ -342,7 +342,7 @@ QtObject {
     function catalogGames(options, done) {
         options = options || {}
         let params = []
-        for (let key of ["page", "pageSize", "q", "platform", "compatibility", "sort", "order"]) {
+        for (let key of ["page", "pageSize", "q", "platform", "compatibility", "installable", "sort", "order"]) {
             if (options[key] !== undefined && options[key] !== null && String(options[key]) !== "")
                 params.push(encodeURIComponent(key) + "=" + encodeURIComponent(String(options[key])))
         }
@@ -357,8 +357,9 @@ QtObject {
             if (done) done(status, body)
         })
     }
-    function catalogPlatforms(done) {
-        call("GET", "/catalog/platforms", function (status, body) {
+    // installable: solo las consolas con algún port que tiene paquete publicado.
+    function catalogPlatforms(done, installable) {
+        call("GET", "/catalog/platforms" + (installable ? "?installable=true" : ""), function (status, body) {
             if (body && body.baseUrl) api.catalogBaseUrl = body.baseUrl
             if (done) done(status, body)
         })

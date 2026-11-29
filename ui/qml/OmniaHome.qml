@@ -108,7 +108,7 @@ Item {
             return
         }
         catalogLoading = true
-        api.catalogGames({page: 1, pageSize: 12, sort: "updatedAt", order: "desc", q: searchText}, function(status, body) {
+        api.catalogGames({page: 1, pageSize: 12, sort: "updatedAt", order: "desc", q: searchText, installable: "true"}, function(status, body) {
             home.catalogLoading = false
             if (status === 200 && body) {
                 home.catalog = body.items || []

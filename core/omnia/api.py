@@ -1166,7 +1166,7 @@ class Api:
         return {**result, "baseUrl": online_catalog.PUBLIC_ORIGIN}
 
     def catalog_platforms(self, q):
-        return {**online_catalog.list_platforms(), "baseUrl": online_catalog.PUBLIC_ORIGIN}
+        return {**online_catalog.list_platforms(q.get("installable")), "baseUrl": online_catalog.PUBLIC_ORIGIN}
 
     def catalog_rom_identifiers(self, q):
         return {**online_catalog.list_rom_identifiers(q.get("platform", "")), "baseUrl": online_catalog.PUBLIC_ORIGIN}

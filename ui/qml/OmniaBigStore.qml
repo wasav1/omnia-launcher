@@ -36,7 +36,7 @@ Item {
         if (consoles.length) return
         api.catalogPlatforms((status, response) => {
             if (status === 200) bigStore.consoles = (response.items || []).filter(platform => !!platform.slug)
-        })
+        }, true)
     }
     function pickConsole(index) {
         const count = consoles.length + 1
@@ -121,7 +121,7 @@ Item {
         const request = ++catalogRequest
         catalogLoading = true
         catalogMessage = ""
-        api.catalogGames({page: page, pageSize: 30, q: query, platform: consoleSlug, sort: "updatedAt", order: "desc"}, function(status, body) {
+        api.catalogGames({page: page, pageSize: 30, q: query, platform: consoleSlug, installable: "true", sort: "updatedAt", order: "desc"}, function(status, body) {
             if (request !== bigStore.catalogRequest) return
             bigStore.catalogLoading = false
             if (status !== 200) {

@@ -25,7 +25,7 @@ Item {
         api.catalogPlatforms(function(status, body) {
             manager.consolesLoading = false
             if (status === 200 && body) manager.catalogConsoles = (body.items || []).filter(p => !!p.slug)
-        })
+        }, true)
     }
     property var detailGame: null
     property var storeDetailItem: null
@@ -140,7 +140,9 @@ Item {
         const requestedPage = page !== undefined ? Math.max(1, Number(page) || 1) : onlinePage
         if (requestedPage !== onlinePage || !append) onlinePage = requestedPage
         onlineBusy = true
-        api.catalogGames({page: requestedPage, pageSize: onlinePageSize, sort: "updatedAt", order: "desc", q: query, platform: exploreConsole}, function(status, body) {
+        api.catalogGames({page: requestedPage, pageSize: onlinePageSize, sort: "updatedAt", order: "desc", q: query, platform: exploreConsole,
+                         // El Catálogo muestra solo ports instalables; para vincular una ficha hacen falta todas.
+                         installable: catalogLinkTargetId ? "" : "true"}, function(status, body) {
             manager.onlineBusy = false
             if (status === 200 && body) {
                 const received = body.items || []
