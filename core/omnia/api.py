@@ -984,7 +984,6 @@ class Api:
 
     def stores_launcher_install(self, q):
         """Descarga el instalador oficial y lo ejecuta con umu-run en un prefijo nuevo dentro de la ruta de instalación."""
-        from .stores import launchers
         sid = self._launcher_id(q)
         state = self._launcher_state(sid)
         if state["installed"]:
