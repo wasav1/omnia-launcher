@@ -246,6 +246,7 @@ class ConApi(unittest.TestCase):
         from unittest import mock
         from omnia import launcher
         with mock.patch("shutil.which", side_effect=lambda n: "/usr/bin/" + n if n == "gamemoderun" else None), \
+                mock.patch.object(launcher, "graphical_environment", side_effect=lambda: dict(os.environ)), \
                 mock.patch("subprocess.Popen") as popen:
             launcher.launch({"launch": ["/juegos/juego"]}, "g", env={"OMNIA_GAMEMODE": "1"})
         argv = popen.call_args.args[0]

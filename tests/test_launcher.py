@@ -32,10 +32,24 @@ class LongshotLaunch(unittest.TestCase):
 
     def test_fuerza_extraccion_appimage_bajo_la_proteccion_del_servicio(self):
         with mock.patch.dict(os.environ, {"APPIMAGE_EXTRACT_AND_RUN": "0"}), \
+             mock.patch.object(launcher, "graphical_environment", side_effect=lambda: dict(os.environ)), \
              mock.patch.object(launcher.shutil, "which", return_value=None), \
              mock.patch.object(launcher.subprocess, "Popen") as popen:
             launcher.launch({"launch": [str(self.builder)]}, "test-game")
         self.assertEqual(popen.call_args.kwargs["env"]["APPIMAGE_EXTRACT_AND_RUN"], "1")
+
+
+    def test_toma_la_pantalla_de_systemd_aunque_el_servicio_arrancara_sin_ella(self):
+        grafico = {**os.environ, "WAYLAND_DISPLAY": "wayland-1", "DISPLAY": ":0"}
+        with mock.patch.dict(os.environ, {}, clear=False), \
+             mock.patch.object(launcher, "graphical_environment", return_value=grafico), \
+             mock.patch.object(launcher.shutil, "which", return_value=None), \
+             mock.patch.object(launcher.subprocess, "Popen") as popen:
+            os.environ.pop("WAYLAND_DISPLAY", None)
+            os.environ.pop("DISPLAY", None)
+            launcher.launch({"launch": [str(self.builder)]}, "test-game")
+        env = popen.call_args.kwargs["env"]
+        self.assertEqual((env["WAYLAND_DISPLAY"], env["DISPLAY"]), ("wayland-1", ":0"))
 
 
 if __name__ == "__main__":
