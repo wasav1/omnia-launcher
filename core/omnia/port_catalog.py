@@ -1,4 +1,5 @@
 """Identificación conservadora de ports locales. Nunca ejecuta archivos ni descarga datos."""
+import os
 import re
 from pathlib import Path
 
@@ -8,8 +9,8 @@ CATALOG = {
     'longshot': {'game': 'The Legend of Zelda: Ocarina of Time', 'port': 'Longshot', 'platform': 'sw2', 'folders': ('longshot',), 'executables': ('longshot',)},
     'hookshot': {'game': 'The Legend of Zelda: Ocarina of Time', 'port': 'Hookshot', 'platform': 'sw2', 'folders': ('hookshot',), 'executables': ('hookshot',)},
     'nx2navi': {'game': 'The Legend of Zelda: Ocarina of Time', 'port': 'NX2navi', 'platform': 'sw2', 'folders': ('nx2navi',), 'executables': ('ocarina',)},
-    'savagewind': {'game': 'The Legend of Zelda: Breath of the Wild', 'port': 'Savage Wind', 'platform': 'sw1', 'folders': ('savagewind',), 'executables': ('savagewind',)},
-    'totkrecomp': {'game': 'The Legend of Zelda: Tears of the Kingdom', 'port': 'TOTK Recomp', 'platform': 'sw1', 'folders': ('totkrecomp',), 'executables': ('totk',)},
+    'savagewind': {'game': 'The Legend of Zelda: Breath of the Wild', 'port': 'Savage Wind', 'platform': 'sw1', 'folders': ('savagewind', 'savagewindrecomp'), 'executables': ('savagewind',)},
+    'totkrecomp': {'game': 'The Legend of Zelda: Tears of the Kingdom', 'port': 'TOTK Recomp', 'platform': 'sw1', 'folders': ('totkrecomp', 'totkpcrecomp'), 'executables': ('totk',)},
 }
 
 
@@ -37,6 +38,9 @@ def identify(path):
                 pass
         if template == 'savagewind' and file.suffix.lower() == '.appimage':
             matches = bool(re.match(r'^savage[_-]?wind(?:[-_].*)?$', stem))
+        # El asistente de TOTK Recomp deja `totk-install.json` junto al juego, en la carpeta de destino que se elija.
+        if template == 'totkrecomp' and matches and not folder and (file.parent / 'totk-install.json').is_file():
+            folder = file.parent
         if matches and folder:
             # Un wrapper guarda partidas junto al ejecutable real, no junto al shell arbitrario.
             install = file.parent.parent if file.parent.name == 'bin' else file.parent
@@ -54,6 +58,25 @@ def identify(path):
             return {**record, 'template': template, 'group': str(folder), 'install': str(install),
                     'launcher_priority': launcher_priority}
     return None
+
+
+def installed_executables(folder):
+    """Juego ya instalado dentro de la carpeta de un port que además trae sus herramientas (compilador, Python, bibliotecas).
+
+    Devuelve sus ejecutables para no recorrer el resto; vacío si la carpeta no tiene esa disposición."""
+    root = Path(folder)
+    name = normalize(root.name)
+    found = []
+    if name in CATALOG['savagewind']['folders']:
+        found = [root / 'usr/bin/savagewind']
+    elif name in CATALOG['totkrecomp']['folders']:
+        try:
+            found = [child / 'totk' for child in sorted(root.iterdir())
+                     if not child.is_symlink() and (child / 'totk-install.json').is_file()]
+        except OSError:
+            return []
+    return [file for file in found
+            if file.is_file() and not file.is_symlink() and file.resolve() == file.absolute() and os.access(file, os.X_OK)]
 
 
 def version_key(path):
