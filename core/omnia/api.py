@@ -2164,7 +2164,13 @@ class Api:
             rom_scan = {"items": [], "truncated": False}
         rom_items = []
         dumps = [r["path"] for r in rom_scan.get("items", []) if r.get("format") == "folder"]
-        exe_items = [i for i in exe_items if not any(i["path"].startswith(d.rstrip("/") + "/") for d in dumps)]
+        # Un port instalado (TOTK Recomp) guarda dentro los archivos extraídos del juego: gana el port, no ese volcado.
+        built = [i["path"] for i in exe_items if i["type"] == "port"]
+        owned = [d for d in dumps if any(path.startswith(d.rstrip("/") + "/") for path in built)]
+        rom_scan["items"] = [r for r in rom_scan.get("items", [])
+                             if not any(r["path"] == d or r["path"].startswith(d.rstrip("/") + "/") for d in owned)]
+        exe_items = [i for i in exe_items if i["type"] == "port"
+                     or not any(i["path"].startswith(d.rstrip("/") + "/") for d in dumps)]
         for rom in rom_scan.get("items", []):
             owner = self._rom_owner(rom["path"])
             emulators = rom.get("emulators") or []

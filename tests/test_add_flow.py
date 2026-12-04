@@ -53,6 +53,21 @@ class AddScanTests(unittest.TestCase):
         self.assertEqual(zelda["portKey"], port["key"])          # la ROM sabe que su port está en la misma carpeta
         self.assertEqual([i["type"] for i in items], sorted((i["type"] for i in items), key=["port", "game", "rom"].index))
 
+    def test_totk_port_wins_over_the_dump_it_keeps_inside(self):
+        built = self.games / "totk-pc-recomp" / "recompToK"
+        script(built / "totk")
+        (built / "totk-install.json").write_text("{}")
+        npdm = bytearray(0x200)     # volcado válido: NPDM con Title ID base y NSO con su build ID
+        npdm[:4], npdm[0x70:0x74], npdm[0x100:0x104] = b"META", (0x100).to_bytes(4, "little"), b"ACI0"
+        npdm[0x110:0x118] = (0x0100F2C0115B6000).to_bytes(8, "little")
+        (built / "exefs").mkdir()
+        (built / "exefs" / "main.npdm").write_bytes(npdm)
+        (built / "exefs" / "main").write_bytes(b"NSO0" + bytes(0x3c) + bytes(range(1, 33)))
+        (built / "romfs").mkdir()
+        (built / "romfs" / "data.bin").write_bytes(bytes(64))
+        items = self.api.add_scan({"path": str(self.games)})["items"]
+        self.assertEqual([(i["type"], i["path"]) for i in items], [("port", str(built / "totk"))])
+
     def test_batch_adds_several_and_marks_them_as_existing(self):
         n64_rom(self.games / "Mario Kart 64 (U).z64", b"MARIOKART64")
         n64_rom(self.games / "Star Fox 64 (U).z64", b"STARFOX64")
