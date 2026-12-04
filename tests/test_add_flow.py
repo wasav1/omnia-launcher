@@ -1,10 +1,11 @@
 """Entrega 4: añadir juegos desde una carpeta sin elegir el tipo, varios a la vez, y nombres parecidos para ficha y arte."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from omnia import online_catalog
+from omnia import library_paths, online_catalog
 from omnia.api import Api, ApiError
 from omnia.service import art_queries, sync_unlinked_art
 from omnia.store import Store
@@ -67,6 +68,23 @@ class AddScanTests(unittest.TestCase):
         (built / "romfs" / "data.bin").write_bytes(bytes(64))
         items = self.api.add_scan({"path": str(self.games)})["items"]
         self.assertEqual([(i["type"], i["path"]) for i in items], [("port", str(built / "totk"))])
+
+    def test_adding_from_a_removed_folder_shows_only_that_game(self):
+        script(self.games / "Longshot" / "bin" / "longshot")
+        script(self.games / "Otro" / "otro")
+        for item in self.api.add_scan({"path": str(self.games)})["items"]:
+            self.api.add_batch({"_body": {"items": [item]}})
+        config = {"excluded_external_roots": [str(self.games)]}
+        (self.store.dir / "config.json").write_text(json.dumps(config))
+        items = self.api.add_scan({"path": str(self.games)})["items"]
+        self.assertEqual([i["existingId"] for i in items], ["", ""])
+        port = next(i for i in items if i["type"] == "port")
+        self.assertEqual(self.api.add_batch({"_body": {"items": [port]}})["failed"], [])
+        shown = [g for g in self.store.games() if any(library_paths.port_visible(g, p, config) for p in g["ports"])]
+        self.assertEqual([g["name"] for g in shown], [port["name"]])
+        self.assertEqual(len(self.store.games()), 2)
+        library_paths.forget_reveals(self.store, str(self.games))
+        self.assertFalse(any(p.get("user_added") for g in self.store.games() for p in g["ports"]))
 
     def test_batch_adds_several_and_marks_them_as_existing(self):
         n64_rom(self.games / "Mario Kart 64 (U).z64", b"MARIOKART64")

@@ -1861,6 +1861,8 @@ class Api:
             cfg["external_roots"] = roots
             from .store import write_json_atomic
             write_json_atomic(config_path, cfg)
+            if action != "add":
+                library_paths.forget_reveals(self.store, path)
 
         def rescan():                       # las ROMs de la carpeta aparecen sin esperar al siguiente refresco periódico
             try:
@@ -1957,6 +1959,8 @@ class Api:
         if body.get("inspectExecutable") is True:
             suggested = self.game_suggest({"path": body.get("exe")})
             if suggested.get("existingId"):
+                if self._reveal(suggested["existingId"]):
+                    self.bus.games_changed()
                 return {"ok": True, "id": suggested["existingId"], "existing": True}
             identity = suggested.get("identity")
             # Keep the executable's identified title for artwork lookup even if
@@ -1977,6 +1981,7 @@ class Api:
                                 identity=identity, catalog_slug=slug, art_title=art_title)
         except manual.ManualError as e:
             raise ApiError(400, str(e))
+        self._reveal(g["id"])
         self.bus.games_changed()
         return {"ok": True, "id": g["id"], "suggest": templates.suggest_dirs(g["ports"][0].get("cwd", ""))}
 
@@ -2029,11 +2034,13 @@ class Api:
             raise ApiError(400, "No se pudo leer el ejecutable del juego.") from exc
         if templates.bedrock_on_linux_appimage(str(path)):
             return {"name": "Minecraft Bedrock", "kind": "port", "template": "bedrock-on-linux",
-                    "platform": "pc", "recognized": "BedrockOnLinux · Minecraft Bedrock"}
+                    "platform": "pc", "recognized": "BedrockOnLinux · Minecraft Bedrock",
+                    **({"existingId": result["existingId"]} if result.get("existingId") else {})}
         recognized = port_catalog.identify(str(path))
         if recognized:
             return {"name": recognized["game"], "kind": "port", "template": recognized["template"],
-                    "platform": recognized["platform"], "recognized": recognized["port"]}
+                    "platform": recognized["platform"], "recognized": recognized["port"],
+                    **({"existingId": result["existingId"]} if result.get("existingId") else {})}
         return result
 
     def game_scan_folder(self, q):
@@ -2066,7 +2073,7 @@ class Api:
                 name = folder
         item = {"type": "game", "path": path, "name": name, "kind": candidate.get("kind", "native"),
                 "template": "", "platform": candidate.get("platform", "pc"), "recognized": candidate.get("recognized", ""),
-                "existingId": candidate.get("existingId", "")}
+                "existingId": self._listed_id(candidate.get("existingId", ""))}
         if templates.bedrock_on_linux_appimage(path):
             item.update(type="port", name="Minecraft Bedrock", kind="port", template="bedrock-on-linux",
                         recognized="BedrockOnLinux · Minecraft Bedrock")
@@ -2173,6 +2180,8 @@ class Api:
                      or not any(i["path"].startswith(d.rstrip("/") + "/") for d in dumps)]
         for rom in rom_scan.get("items", []):
             owner = self._rom_owner(rom["path"])
+            if owner and not self._listed_id(owner["id"]):
+                owner = None
             emulators = rom.get("emulators") or []
             item = {"type": "rom", "path": rom["path"], "name": rom["name"] if rom.get("format") == "folder" else clean_title(rom.get("fileName", ""), rom["name"]),
                     "platform": rom["system"], "system": rom["system"], "systemName": rom.get("systemName", ""),
@@ -2262,6 +2271,8 @@ class Api:
                 check = os.path.realpath(os.path.expanduser(check_path)) if isinstance(check_path, str) and check_path else ""
                 argv = existing_port.get("launch") or []
                 if check == candidate["path"] or (isinstance(argv, list) and candidate["path"] in argv):
+                    if self._reveal(existing["id"]):
+                        return {"ok": True, "id": existing["id"], "name": existing.get("name", ""), "existing": True}
                     raise ApiError(409, f"Esta ROM ya está en la biblioteca como {existing.get('name', 'juego desconocido')}.")
         try:
             game = manual.add_rom_game(self.store, {"name": name.strip(), "path": candidate["path"],
@@ -2269,7 +2280,20 @@ class Api:
                                                      "catalogSlug": catalog_slug}, self._roots())
         except manual.ManualError as e:
             raise ApiError(400, str(e))
+        self._reveal(game["id"])
         return {"ok": True, "id": game["id"], "name": game["name"]}
+
+    def _reveal(self, game_id: str) -> bool:
+        return library_paths.reveal(self.store, game_id, load_json(self.store.dir / "config.json", {}))
+
+    def _listed_id(self, game_id: str) -> str:
+        """«Ya en tu biblioteca» solo si el juego se ve: uno oculto por una carpeta retirada se puede volver a añadir."""
+        config = load_json(self.store.dir / "config.json", {})
+        for game in self.store.games():
+            if game.get("id") == game_id and game.get("ports") and not any(
+                    library_paths.port_visible(game, port, config) for port in game["ports"]):
+                return ""
+        return game_id
 
     def game_remove(self, q):
         if not games_refresh.unlink(self.store, q.get("id", "")):
