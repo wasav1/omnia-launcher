@@ -98,6 +98,7 @@ integración con Dux (botón con el logo y estado del mando dentro del popout), 
 
 ## 7. Registro de cambios
 
+- 2026-12-08 — El lanzador nuevo de Longshot instala en `~/.local/share/longshot` y Omnia no lo veía. Detector `games/longshot.py`: una entrada automática por perfil, arranca con `Longshot.x86_64 play` y lee las partidas del perfil. Instalador 0.4.0-45.
 - 2026-12-08 — Omnia reconoce Dusklight (port de Zelda: Twilight Princess) por el nombre de su AppImage, como GameCube/Wii, con sus partidas `.gci`. Instalador 0.4.0-44.
 - 2026-12-03 — Un juego añadido desde una carpeta retirada quedaba oculto aunque «Añadir juego» dijera «Ya en tu biblioteca». Ahora añadirlo lo marca (`user_added`) y se muestra solo ese juego; retirar de nuevo la carpeta lo vuelve a ocultar. Instalador 0.4.0-43.
 - 2026-12-03 — TOTK Recomp seguía sin aparecer en «Añadir juego»: `recompToK/` guarda `exefs`/`romfs`, `add_scan` la tomaba por un volcado de Switch y descartaba el ejecutable. Ahora el port gana y ese volcado no se ofrece. Instalador 0.4.0-42. Savage Wind sí arranca, pero muestra su asistente porque aún no tiene preparados los archivos del juego (1.9.0).

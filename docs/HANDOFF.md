@@ -12,7 +12,7 @@ Actualizada: 2026-11-29. Léela entera, luego `AGENTS.md` (reglas) y la sección
 - Nunca pedir ni imprimir contraseñas o claves. `ADMIN_API_KEY` se carga con `omnia-admin` (secret-tool) en su terminal.
 - Descargas de terceros: pedir permiso. Capturas de pantalla: solo de ventanas propias (hyprctl + grim por región), nunca todo el escritorio.
 
-> Pendiente (2026-12-03): el dueño prueba en 0.4.0-44 (y que Dusklight se detecta, arranca y muestra su partida) que Añadir juego detecta Savage Wind y TOTK Recomp y que ambos arrancan y guardan partida.
+> Pendiente (2026-12-03): el dueño prueba en 0.4.0-45 (Ocarina con Longshot aparece solo) (y que Dusklight se detecta, arranca y muestra su partida) que Añadir juego detecta Savage Wind y TOTK Recomp y que ambos arrancan y guardan partida.
 
 ## 2. Arranque rápido
 ```bash
