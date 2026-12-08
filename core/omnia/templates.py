@@ -26,6 +26,7 @@ TEMPLATES = {
     "nx2navi": {"name": "NX2navi (port de Zelda: Ocarina of Time)", "kind": "port", "needs": "exe", "ext": []},
     "savagewind": {"name": "Savage Wind (port de Zelda: Breath of the Wild)", "kind": "port", "needs": "exe", "ext": []},
     "totkrecomp": {"name": "TOTK Recomp (port de Zelda: Tears of the Kingdom)", "kind": "port", "needs": "exe", "ext": []},
+    "dusklight": {"name": "Dusklight (port de Zelda: Twilight Princess)", "kind": "port", "needs": "exe", "ext": []},
 }
 
 
@@ -120,8 +121,11 @@ def build(template_id: str, exe: str = "", rom: str = "", gopher64=None) -> dict
         "hookshot": {"glob": home + "/.local/share/hookshot/save/*", "name": "Cuenta {n}"},
         "nx2navi": {"glob": install + "/profile/save/*/slot_*", "name": "Ranura {n}"},
         "totkrecomp": {"files": [install + "/profile/**/*.sav"], "name": "Partida"},
+        "dusklight": {"files": [home + "/.local/share/TwilitRealm/Dusklight/*/Card */*.gci"], "name": "Partida"},
         "savagewind": None,                                           # «ubicación sin comprobar»: el usuario confirma una candidata
     }[template_id]
+    if template_id == "dusklight":
+        base["proc"] = "dusklight"      # el AppImage ejecuta `usr/bin/dusklight` desde su carpeta temporal
     return {**base, "saves": saves}
 
 

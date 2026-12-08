@@ -11,6 +11,7 @@ CATALOG = {
     'nx2navi': {'game': 'The Legend of Zelda: Ocarina of Time', 'port': 'NX2navi', 'platform': 'sw2', 'folders': ('nx2navi',), 'executables': ('ocarina',)},
     'savagewind': {'game': 'The Legend of Zelda: Breath of the Wild', 'port': 'Savage Wind', 'platform': 'sw1', 'folders': ('savagewind', 'savagewindrecomp'), 'executables': ('savagewind',)},
     'totkrecomp': {'game': 'The Legend of Zelda: Tears of the Kingdom', 'port': 'TOTK Recomp', 'platform': 'sw1', 'folders': ('totkrecomp', 'totkpcrecomp'), 'executables': ('totk',)},
+    'dusklight': {'game': 'The Legend of Zelda: Twilight Princess', 'port': 'Dusklight', 'platform': 'gcwii', 'folders': ('dusklight', 'zeldatp'), 'executables': ('dusklight',)},
 }
 
 
@@ -41,6 +42,9 @@ def identify(path):
         # El asistente de TOTK Recomp deja `totk-install.json` junto al juego, en la carpeta de destino que se elija.
         if template == 'totkrecomp' and matches and not folder and (file.parent / 'totk-install.json').is_file():
             folder = file.parent
+        # El AppImage de Dusklight lleva su nombre y versión: se reconoce esté en la carpeta que esté.
+        if template == 'dusklight' and file.suffix.lower() == '.appimage' and re.match(r'^dusklight(?:[-_].*)?$', stem):
+            matches, folder = True, folder or file.parent
         if matches and folder:
             # Un wrapper guarda partidas junto al ejecutable real, no junto al shell arbitrario.
             install = file.parent.parent if file.parent.name == 'bin' else file.parent

@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from omnia import executable_identity, port_catalog
+from omnia import executable_identity, port_catalog, templates
 
 
 def executable(file):
@@ -44,6 +44,14 @@ class PortLayouts(unittest.TestCase):
         self.assertIsNone(port_catalog.identify(built))
         (self.root / 'MiZelda/totk-install.json').write_text('{}')
         self.assertEqual(port_catalog.identify(built)['template'], 'totkrecomp')
+
+    def test_dusklight_appimage_in_any_folder(self):
+        game = executable(self.root / 'Zelda/Dusklight-v2.0.3-linux-x86_64.AppImage')
+        found = port_catalog.identify(game)
+        self.assertEqual((found['template'], found['platform']), ('dusklight', 'gcwii'))
+        built = templates.build('dusklight', exe=game)
+        self.assertEqual(built['proc'], 'dusklight')
+        self.assertIn('Card *', built['saves']['files'][0])
 
     def test_port_without_built_game_is_scanned_normally(self):
         tool = executable(self.root / 'totk-pc-recomp/bin/ninja')
