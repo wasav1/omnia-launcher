@@ -6,13 +6,14 @@ VM Windows 11 Pro sin GPU, Python 3.13 y PySide6 6.12.1. Rama `work/windows-prue
 - El núcleo arranca; Desktop abre con PySide6 y carga ofertas, catálogo e imágenes de la tienda.
 - Detecta un juego de Steam instalado (Banana), lo lanza y lo marca «Jugando».
 
+- Carátulas, ofertas, ficha (requisitos de Windows), última sesión y tiempo jugado.
+- Big Mode abre y muestra Inicio y Biblioteca sin adaptaciones.
+
 ## Falla o falta
-- El juego instalado no tiene carátula (causa probable: `_run_windows` no arranca `art_worker`; sin comprobar).
-- Sin historial ni tiempo jugado (el hilo que lo lleva no se arranca).
-- La ficha muestra requisitos «Mínimos · Linux».
+- Fase 1 pendiente: ocultar opciones solo de Linux (sin revisar los ajustes en Windows) y pruebas en CI de Windows.
 - Se necesitan dos consolas e instalar Python a mano; la ventana no tiene el icono de Omnia.
 - Desactivado: mando, modo juego, audio, Discord, energía, actualizador, escritorio en capa.
-- Sin probar: volver a «Jugar» al cerrar, Big Mode, ajustes, otras tiendas, emuladores, ports, rendimiento.
+- Sin probar: navegación completa de Big Mode con teclado y mando, otras tiendas, emuladores, ports, rendimiento.
 
 ## Esfuerzo estimado (semanas de trabajo; orientativo)
 | Fase | Contenido | Semanas |
