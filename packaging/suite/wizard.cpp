@@ -85,6 +85,7 @@ public:
     int step = 0;
     bool busy = false;
     bool removeOnly = false;
+    bool restarted = false;
     // Elecciones
     QString installRoot, libraryRoot;
     bool scan = true, dux = true, confirmed = false;
@@ -211,6 +212,7 @@ public:
     {
         flow = next;
         confirmed = false;
+        restarted = false;
         failure.clear();
         if (next == Remove) readPlan();
         go(0);
@@ -381,8 +383,11 @@ public:
             const bool showDux = dux && QFileInfo::exists("/usr/bin/dms");
             duxStep->setVisible(showDux);
             duxSettings->setVisible(showDux);
-            footer(button(QObject::tr("Abrir Big Mode"), "plain", [this] { detach("/usr/bin/omnia-ui", {"--window"}); close(); }),
-                   button(QObject::tr("Abrir Desktop"), "primary", [this] { detach("/usr/bin/omnia-ui", {"--manager"}); close(); }));
+            auto *desktop = card("Desktop", QObject::tr("Con ratón y teclado"));
+            desktop->row->addWidget(button(QObject::tr("Abrir Desktop"), "plain", [] { detach("/usr/bin/omnia-ui", {"--manager"}); }));
+            auto *bigMode = card("Big Mode", QObject::tr("Con mando, a pantalla completa"));
+            bigMode->row->addWidget(button(QObject::tr("Abrir Big Mode"), "plain", [] { detach("/usr/bin/omnia-ui", {"--window"}); }));
+            footer(nullptr, button(QObject::tr("Cerrar"), "primary", [this] { close(); }));
         }
     }
 
@@ -399,6 +404,10 @@ public:
                            : QObject::tr("Reinstala los paquetes sin tocar tus datos"), true, version);
             footer(button(QObject::tr("Cerrar"), "plain", [this] { close(); }),
                    button(updating ? QObject::tr("Actualizar Omnia") : QObject::tr("Reparar Omnia"), "primary", [this] { run(); }), polkitNote());
+        } else if (restarted) {
+            heading(QObject::tr("Omnia se ha reiniciado"), QObject::tr("Ya usas la %1.").arg(version));
+            check(QObject::tr("Biblioteca y cuentas"), QObject::tr("Sin cambios"), true, QObject::tr("Conservadas"));
+            footer(nullptr, button(QObject::tr("Cerrar"), "primary", [this] { close(); }));
         } else {
             heading(updating ? QObject::tr("Actualización lista") : QObject::tr("Reparación lista"),
                     QObject::tr("Reinicia Omnia para usar la %1.").arg(version));
@@ -422,7 +431,7 @@ public:
         auto done = [this, job, later, restart](bool ok) {
             busy = false;
             job->deleteLater();
-            if (ok) { close(); return; }
+            if (ok) { restarted = true; render(); return; }
             later->setEnabled(true);
             restart->setEnabled(true);
             QMessageBox::warning(this, windowTitle(), QObject::tr("No se pudo reiniciar Omnia. Ciérralo y ábrelo de nuevo."));

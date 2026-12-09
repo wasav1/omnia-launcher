@@ -98,6 +98,7 @@ integración con Dux (botón con el logo y estado del mando dentro del popout), 
 
 ## 7. Registro de cambios
 
+- 2026-12-08 — Instalador: la ventana ya no se cierra al abrir Desktop/Big Mode ni al reiniciar; termina con «Cerrar». Instalador 0.4.0-50.
 - 2026-12-08 — Instalador: al reinstalar propone las carpetas guardadas (`install_root` y la primera de `external_roots`) si existen. Instalador 0.4.0-49.
 - 2026-12-08 — Instalador: «Reiniciar ahora» vuelve a esperar al reinicio (la salida caía en la terminal) y se quita el aviso del portal de Qt. Instalador 0.4.0-48.
 - 2026-12-08 — Instalador rehecho con el diseño «B · Estudio» (elegido por el dueño) y desinstalador gráfico de la suite (`packaging/suite/uninstall.py`, tres niveles, nunca toca juegos ni partidas; entrada «Desinstalar Omnia» en el menú). Mantenimiento: actualizar, reparar o desinstalar. Pruebas automáticas y capturas offscreen; falta probar instalación y desinstalación reales. Instalador 0.4.0-47.
