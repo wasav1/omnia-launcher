@@ -41,7 +41,7 @@ Column {
         const port = (game?.requirements || []).map(r => [r.label, r.need].filter(Boolean).join(" ")).filter(Boolean)
         if (port.length) entries.push([qsTr("Requisitos del port"), port.join(" · ")])
         const labels = {linux: "Linux", pc: "Windows", mac: "macOS"}
-        Object.keys(labels).forEach(platform => {
+        (Qt.platform.os === "windows" ? ["pc"] : Object.keys(labels)).forEach(platform => {
             const req = info.requirements?.[platform]
             if (req?.minimum) entries.push([qsTr("Mínimos · %1").arg(labels[platform]), req.minimum])
             if (req?.recommended) entries.push([qsTr("Recomendados · %1").arg(labels[platform]), req.recommended])

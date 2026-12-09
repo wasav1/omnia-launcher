@@ -384,8 +384,31 @@ def gamemode_worker(api, mode, sessions, stop: threading.Event, every: float = 0
         api.bus.set_gamemode(mode.status())
 
 
+def history_worker(api, sessions, stop: threading.Event, every: float = 0.35):
+    """Historial sin modo juego (Windows)."""
+    previous = None
+    try:
+        while not stop.wait(every):
+            try:
+                running = api.running_list()
+                ids = frozenset(g["id"] for g in running)
+                changed = previous is not None and ids != previous
+                previous = ids
+                if sessions.update({g["id"]: g.get("name", g["id"]) for g in running}) or changed:
+                    api.bus.games_changed()
+            except Exception:
+                log.exception("fallo en el historial")
+    finally:
+        sessions.shutdown()
+
+
 def _run_windows(args, store, dets, api, stop) -> int:
-    """Prueba de Windows: solo API y biblioteca; sin mando, modo juego, audio, Discord ni D-Bus."""
+    """Prueba de Windows: API, biblioteca, carátulas e historial; sin mando, modo juego, audio, Discord ni D-Bus."""
+    api.sessions = Sessions(store)
+    api.sessions.recover()
+    threading.Thread(target=art_worker, args=(store, stop, 1.5, api.bus), daemon=True).start()
+    history = threading.Thread(target=history_worker, args=(api, api.sessions, stop))
+    history.start()
     log.info("omnia-core %s escuchando en 127.0.0.1:%d (Windows, prueba)", __version__, api.port)
     try:
         while True:
@@ -399,6 +422,8 @@ def _run_windows(args, store, dets, api, stop) -> int:
     except KeyboardInterrupt:
         return 0
     finally:
+        stop.set()
+        history.join(5)
         api.stop()
 
 
