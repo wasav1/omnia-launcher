@@ -57,4 +57,4 @@ Con **cada cambio**: línea nueva arriba del «Registro de cambios» de `docs/CO
 - **Instalador 0.4.0-50 (diseño Estudio + desinstalador)**: el dueño debe probar actualizar, reparar y desinstalar en real (`/tmp/omnia-game-suite-040r50/`).
 
 ## Windows (rama `work/windows-prueba`)
-- [ ] Fase 1: carátulas, historial y requisitos verificados en la VM; falta ver en la VM los ajustes ocultos y subir la rama para que corra el CI de Windows (`docs/PRUEBA-WINDOWS.md`).
+- [ ] Fase 1: carátulas, historial y requisitos verificados en la VM; ajustes ocultos vistos bien en la VM; falta que el dueño suba la rama para que corra el CI de Windows. Siguiente: fase 2 (instalador) (`docs/PRUEBA-WINDOWS.md`).

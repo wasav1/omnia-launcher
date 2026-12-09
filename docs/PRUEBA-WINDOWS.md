@@ -10,7 +10,7 @@ VM Windows 11 Pro sin GPU, Python 3.13 y PySide6 6.12.1. Rama `work/windows-prue
 - Big Mode abre y muestra Inicio y Biblioteca sin adaptaciones.
 
 ## Falla o falta
-- Fase 1 pendiente: ocultar opciones solo de Linux (sin revisar los ajustes en Windows) y pruebas en CI de Windows.
+- Fase 1 hecha y vista en la VM; falta el primer resultado del CI de Windows.
 - Se necesitan dos consolas e instalar Python a mano; la ventana no tiene el icono de Omnia.
 - Desactivado: mando, modo juego, audio, Discord, energía, actualizador, escritorio en capa.
 - Sin probar: navegación completa de Big Mode con teclado y mando, otras tiendas, emuladores, ports, rendimiento.
