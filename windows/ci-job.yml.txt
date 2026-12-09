@@ -1,0 +1,11 @@
+# Trabajo de CI para Windows. Pegar en .github/workflows/ci.yml, dentro de «jobs:», antes de «shell:».
+# (No va como workflow porque el token de push del dueño no puede modificar .github/workflows.)
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -X utf8 windows/smoke.py
+

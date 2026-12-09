@@ -98,7 +98,7 @@ integración con Dux (botón con el logo y estado del mando dentro del popout), 
 
 ## 7. Registro de cambios
 
-- 2026-12-08 — Rama de Windows: se ocultan los ajustes y tiendas solo de Linux, la API rechaza instalaciones de paquetes de Linux y CI añade una comprobación en Windows (sin ejecutar hasta que se suba).
+- 2026-12-08 — Rama de Windows: se ocultan los ajustes y tiendas solo de Linux, la API rechaza instalaciones de paquetes de Linux y hay una comprobación para CI en `windows/ci-job.yml.txt` (falta pegarla en `.github/workflows/ci.yml`, que el token de push no puede tocar).
 - 2026-12-08 — Rama de Windows: corregida la ficha, que dejó de mostrar lanzamiento, géneros y requisitos (faltaba un `;` en `GameFacts.qml`).
 - 2026-12-08 — Windows: corregidas las direcciones de las imágenes en caché (`file:///C:/…`); sin ellas no se veían carátulas ni ofertas.
 - 2026-12-08 — Rama `work/windows-prueba`: en Windows ya se descargan carátulas, se registra el historial y la ficha muestra solo requisitos de Windows (falta verlo en la VM).
