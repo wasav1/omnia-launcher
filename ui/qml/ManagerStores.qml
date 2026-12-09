@@ -399,6 +399,7 @@ Item {
                         id: acc
                         required property string modelData
                         readonly property var info: st.status(modelData)
+                        readonly property bool pending: Qt.platform.os === "windows" && modelData !== "steam"
                         width: accCol.width; height: accIn.implicitHeight + st.s * 24; radius: Theme.radius.md; color: Theme.color.inset; border.color: Theme.color.glassBorder
                         Column {
                             id: accIn
@@ -414,7 +415,7 @@ Item {
                                 }
                                 Text { text: st.names[acc.modelData]; color: st.manager.ink; font.family: "Hanken Grotesk"; font.pixelSize: st.s * 16; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
                                 Text { anchors.verticalCenter: parent.verticalCenter; color: st.manager.muted; font.family: "Hanken Grotesk"; font.pixelSize: st.s * 13
-                                       text: !acc.info ? "…" : (!acc.info.available ? qsTr("Falta la herramienta (instala Heroic)") : (acc.info.logged_in ? qsTr("Conectada") + (acc.info.account ? " · " + acc.info.account : "") : qsTr("Sin conectar"))) }
+                                       text: acc.pending ? qsTr("Aún no disponible en Windows") : !acc.info ? "…" : (!acc.info.available ? qsTr("Falta la herramienta (instala Heroic)") : (acc.info.logged_in ? qsTr("Conectada") + (acc.info.account ? " · " + acc.info.account : "") : qsTr("Sin conectar"))) }
                             }
                             Row {
                                 visible: st.connecting === acc.modelData
@@ -423,7 +424,7 @@ Item {
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Conectando…"); color: st.manager.muted; font.family: "Hanken Grotesk"; font.pixelSize: st.s * 13 }
                             }
                             Row {
-                                visible: st.connecting !== acc.modelData
+                                visible: st.connecting !== acc.modelData && !acc.pending
                                 spacing: st.s * 8
                                 // Epic: su captcha rechaza la ventana integrada aunque se resuelva bien; por eso abre el navegador del
                                 // sistema y la ventana de Omnia queda como segunda opción.
@@ -434,7 +435,7 @@ Item {
                             }
                             // Ubisoft y EA: su lanzador en Wine (dónde está, o instalarlo en la ruta de instalación)
                             Row {
-                                visible: acc.modelData === "ubisoft" || acc.modelData === "ea"
+                                visible: !acc.pending && (acc.modelData === "ubisoft" || acc.modelData === "ea")
                                 width: parent.width; spacing: st.s * 8
                                 readonly property var l: st.launchers[acc.modelData] || null
                                 Text { width: parent.width - launcherBtn.width - st.s * 8; anchors.verticalCenter: parent.verticalCenter; wrapMode: Text.Wrap

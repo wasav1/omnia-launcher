@@ -1888,7 +1888,7 @@
 <context>
     <name>ManagerSettings</name>
     <message>
-        <location filename="../ManagerSettings.qml" line="+23"/>
+        <location filename="../ManagerSettings.qml" line="+24"/>
         <source>General</source>
         <translation>General</translation>
     </message>
@@ -1983,6 +1983,11 @@
         <translation>Applies to Desktop, Big Mode and the quick panel.</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>Se aplica a Desktop y Big Mode.</source>
+        <translation>Applies to Desktop and Big Mode.</translation>
+    </message>
+    <message>
         <location line="+4"/>
         <source>Español</source>
         <translation>Español</translation>
@@ -2071,6 +2076,11 @@
         <location line="+7"/>
         <source>Ruta, por ejemplo /mnt/JUEGOS/Ports</source>
         <translation>Path, for example /mnt/GAMES/Ports</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Ruta, por ejemplo D:/Juegos</source>
+        <translation>Path, for example D:/Games</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -2311,6 +2321,11 @@
         <location line="+14"/>
         <source>Biblioteca de juegos y Big Mode para Linux.</source>
         <translation>Game library and Big Mode for Linux.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Biblioteca de juegos y Big Mode para Windows (versión de prueba).</source>
+        <translation>Game library and Big Mode for Windows (test version).</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2633,12 +2648,12 @@
     </message>
     <message>
         <location line="+2"/>
-        <location line="+147"/>
+        <location line="+148"/>
         <source>Conectar</source>
         <translation>Connect</translation>
     </message>
     <message>
-        <location line="-98"/>
+        <location line="-99"/>
         <source>Cargando tus bibliotecas…</source>
         <translation>Loading your libraries…</translation>
     </message>
@@ -2658,7 +2673,7 @@
         <translation>Sign in in each store’s browser window. Omnia saves the session on this device.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Falta la herramienta (instala Heroic)</source>
         <translation>Tool unavailable. Install Heroic.</translation>
     </message>
@@ -2671,6 +2686,11 @@
         <location line="+0"/>
         <source>Sin conectar</source>
         <translation>Disconnected</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Aún no disponible en Windows</source>
+        <translation>Not available on Windows yet</translation>
     </message>
     <message>
         <location line="+6"/>

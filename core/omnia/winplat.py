@@ -26,5 +26,5 @@ def steam_processes() -> list:
 
 
 def file_url(path) -> str:
-    """URL de un archivo local; en Windows debe ser file:///C:/... y no file://C:\..."""
+    """URL de un archivo local; en Windows debe ser file:///C:/... con barras normales."""
     return Path(path).as_uri() if WINDOWS else "file://" + str(path)

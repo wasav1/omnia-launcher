@@ -83,6 +83,11 @@ class ApiError(Exception):
         self.code, self.msg = code, msg
 
 
+# Descargan paquetes o herramientas de Linux: en Windows se rechazan hasta tener los suyos.
+WINDOWS_PENDING = frozenset({"/installations/start", "/installations/update", "/installations/retry", "/installations/resume",
+                             "/stores/install", "/stores/launcher/install", "/suite-update/start", "/suite-update/apply"})
+
+
 class Api:
     def __init__(self, store, token: str, detectors=(), port: int = 0, launch_fn=launcher.launch, scan_fn=procs.scan, bus=None,
                  catalog=None, app_launch_fn=apps.launch, fs_roots=None, open_fn=None, backup_root=DEFAULT_BACKUP_ROOT):
@@ -304,6 +309,8 @@ class Api:
                         raise ApiError(405, "método no permitido")
                     if needs_auth and not security.check_bearer(self.headers.get("Authorization", ""), api.token):
                         raise ApiError(401, "token inválido")
+                    if winplat.WINDOWS and u.path in WINDOWS_PENDING:
+                        raise ApiError(501, "Todavía no está disponible en Windows.")
                     q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
                     try:
                         n = int(self.headers.get("Content-Length") or 0)

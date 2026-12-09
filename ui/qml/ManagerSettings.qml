@@ -19,6 +19,7 @@ Item {
     signal chooseInstallFolder()
     visible: settings.manager.page === "settings"
 
+    readonly property bool windows: Qt.platform.os === "windows"
     readonly property var categories: [
         { k: "general", icon: "settings", l: qsTr("General"), d: qsTr("Idioma, moneda de los precios y avisos de actualización de los ports.") },
         { k: "library", icon: "folder-open", l: qsTr("Biblioteca y carpetas"), d: qsTr("Dónde se instalan los juegos y qué carpetas revisa Omnia.") },
@@ -28,7 +29,7 @@ Item {
         { k: "appearance", icon: "image", l: qsTr("Apariencia"), d: qsTr("Aspecto de la app de escritorio.") },
         { k: "bigmode", icon: "monitor", l: qsTr("Big Mode"), d: qsTr("Fondo, sonidos y bienvenida de la interfaz para mando.") },
         { k: "about", icon: "info", l: qsTr("Acerca de"), d: "" }
-    ]
+    ].filter(c => !(settings.windows && c.k === "games"))      // MangoHud, modo juego y energía son de Linux
     readonly property var currentCategory: categories.find(c => c.k === settings.manager.settingsSection) || categories[0]
     readonly property string section: currentCategory.k
 
@@ -206,7 +207,7 @@ Item {
                 SettingRow {
                     visible: settings.section === "general"
                     title: qsTr("Idioma de Omnia")
-                    description: qsTr("Se aplica a Desktop, Big Mode y el panel rápido.")
+                    description: settings.windows ? qsTr("Se aplica a Desktop y Big Mode.") : qsTr("Se aplica a Desktop, Big Mode y el panel rápido.")
                     SettingCombo {
                         id: languageBox
                         width: 200; height: 34
@@ -271,7 +272,7 @@ Item {
                         TextField {
                             id: rootInput
                             width: parent.width - browse.width - addRoot.width - 16; height: Theme.size.control
-                            placeholderText: qsTr("Ruta, por ejemplo /mnt/JUEGOS/Ports")
+                            placeholderText: settings.windows ? qsTr("Ruta, por ejemplo D:/Juegos") : qsTr("Ruta, por ejemplo /mnt/JUEGOS/Ports")
                             placeholderTextColor: Theme.color.muted
                             text: settings.manager.rootPath
                             onTextEdited: settings.manager.rootPath = text
@@ -493,7 +494,7 @@ Item {
                     }
                 }
                 SettingRow {
-                    visible: settings.section === "bigmode"
+                    visible: settings.section === "bigmode" && !settings.windows
                     title: qsTr("El botón central del mando abre Omnia")
                     description: !settings.api.guideButton.enabled || !settings.api.guideButton.steam_found
                         ? qsTr("El botón Xbox, PS o Home abre Big Mode o lo trae al frente. Con un juego abierto sigue siendo del juego.")
@@ -521,7 +522,7 @@ Item {
                         spacing: 5
                         Text { text: "Omnia Game Suite" + (settings.api.suiteUpdate && settings.api.suiteUpdate.current ? "  " + settings.api.suiteUpdate.current : "")
                             color: Theme.color.ink; font.family: Theme.font.family; font.pixelSize: Theme.font.size.heading - 2; font.weight: Font.DemiBold }
-                        Text { text: qsTr("Biblioteca de juegos y Big Mode para Linux."); color: Theme.color.muted; font.family: Theme.font.family; font.pixelSize: Theme.font.size.body }
+                        Text { text: settings.windows ? qsTr("Biblioteca de juegos y Big Mode para Windows (versión de prueba).") : qsTr("Biblioteca de juegos y Big Mode para Linux."); color: Theme.color.muted; font.family: Theme.font.family; font.pixelSize: Theme.font.size.body }
                         Text { width: body.width - 92; text: qsTr("Los juegos y sus archivos viven en este equipo; Omnia no incluye ni descarga ROMs."); color: Theme.color.muted; font.family: Theme.font.family; font.pixelSize: Theme.font.size.body; wrapMode: Text.WordWrap }
                     }
                 }
