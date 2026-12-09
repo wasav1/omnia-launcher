@@ -55,7 +55,7 @@ Item {
     function previewUrl(k) {
         const c = choice[k]
         if (c && c.t === "option") return c.url
-        if (c && c.t === "local") return "file://" + c.path
+        if (c && c.t === "local") return (c.path.charAt(0) === "/" ? "file://" : "file:///") + c.path
         if (c && c.t === "reset") return ""
         return game && game[k] ? game[k] : ""
     }
@@ -207,7 +207,7 @@ Item {
     }
     function renderFramed(k, c, done) {                      // deja la imagen ya encuadrada (Rellenar o Ajustar) en la carpeta temporal del núcleo
         const t = k === "portada" ? renderP : renderF
-        t.src = "file://" + c.path; t.fit = c.fit
+        t.src = (c.path.charAt(0) === "/" ? "file://" : "file:///") + c.path; t.fit = c.fit
         waiter.tries = 0; waiter.target = t; waiter.kindName = k; waiter.cb = done; waiter.start()
     }
     Timer {
@@ -532,7 +532,7 @@ Item {
                                         width: curT.implicitWidth + ed.s * 12; height: ed.s * 20; radius: height / 2; color: "#CC0b1016"
                                         Text { id: curT; anchors.centerIn: parent; text: qsTr("Actual"); color: ed.host.ink; font.family: ed.host.uiFont; font.pixelSize: ed.s * 12 } }
                             Image { visible: cell.modelData.k === "local" && ed.localActive; anchors.fill: parent; asynchronous: true; smooth: true
-                                    source: ed.localActive ? "file://" + ed.current.path : ""; fillMode: Image.PreserveAspectCrop }
+                                    source: ed.localActive ? (ed.current.path.charAt(0) === "/" ? "file://" : "file:///") + ed.current.path : ""; fillMode: Image.PreserveAspectCrop }
                             Column {
                                 visible: cell.modelData.k !== "cat" && !(cell.modelData.k === "local" && ed.localActive)
                                 anchors.centerIn: parent; spacing: ed.s * 4

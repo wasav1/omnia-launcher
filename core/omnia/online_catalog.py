@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from . import paths
+from . import paths, winplat
 from .store import load_json, write_json_atomic
 
 # El Worker aún conserva este nombre por compatibilidad con la infraestructura activa.
@@ -662,7 +662,7 @@ def local_or_remote(url: str, *, news=False) -> str:
     """file:// si la imagen ya está en caché; si no, la URL remota y se encola su descarga."""
     local = cached_artwork_path(url) if _is_art_url(url, news=news) else None
     if local:
-        return "file://" + str(local)
+        return winplat.file_url(local)
     prefetch_artwork([url], news=news)
     return url
 

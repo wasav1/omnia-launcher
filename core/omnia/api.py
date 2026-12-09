@@ -57,6 +57,7 @@ from .games.steam import download_jobs as steam_download_jobs
 from .transfer_metrics import TransferMetrics
 from .store import load_json
 from .themes import accent_for, normalize_theme
+from . import winplat
 
 DEFAULT_BACKUP_ROOT = "~/Juegos/_Partidas"        # donde van los respaldos de un juego que no tiene carpeta propia
 PAD_KEYS = {"l", "r", "u", "d", "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "START", "SELECT", "MODE"}
@@ -1579,7 +1580,7 @@ class Api:
         for kind in art.KINDS:
             mine = (custom.get(kind) or {}).get("file", "")
             if mine and os.path.isfile(mine):                  # arte elegido a mano por el usuario: manda sobre el del catálogo
-                out[kind] = "file://" + mine
+                out[kind] = winplat.file_url(mine)
                 continue
             if g.get("catalogSlug") and online_catalog.platform_compatible(
                     g.get("platform"), ((state or {}).get("catalog_platforms") or {}).get(g.get("catalogSlug"))):
@@ -1594,16 +1595,16 @@ class Api:
             else:
                 f = art.cached(slug, kind, index=max(0, int(selected.get(kind, 0) or 0)))
             if f:
-                out[kind] = "file://" + f
+                out[kind] = winplat.file_url(f)
                 continue
             steam_url = online_catalog.game_art_urls(g).get(kind)        # Steam y Heroic sin arte propio: arte público de su tienda
             cached_steam = online_catalog.cached_artwork_path(steam_url) if steam_url else None
             if cached_steam:
-                out[kind] = "file://" + str(cached_steam)
+                out[kind] = winplat.file_url(cached_steam)
                 continue
             mine = ((g.get("art") or {}).get("local") or {}).get(kind) if isinstance((g.get("art") or {}).get("local"), dict) else None
             if isinstance(mine, str) and os.path.isfile(mine) and not os.path.islink(mine):      # Lutris: su propia carátula en disco
-                out[kind] = "file://" + mine
+                out[kind] = winplat.file_url(mine)
                 continue
             if fallback.get("title") == g.get("name"):
                 url = (fallback.get("assets") or {}).get(kind)

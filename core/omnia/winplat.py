@@ -23,3 +23,8 @@ def steam_processes() -> list:
     """Imita la línea «reaper SteamLaunch» de Linux a partir del AppId que Steam anota en el registro."""
     appid = _steam_value("RunningAppID")
     return [f"reaper SteamLaunch AppId={appid} --"] if appid else []
+
+
+def file_url(path) -> str:
+    """URL de un archivo local; en Windows debe ser file:///C:/... y no file://C:\..."""
+    return Path(path).as_uri() if WINDOWS else "file://" + str(path)
