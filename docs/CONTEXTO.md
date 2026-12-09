@@ -98,6 +98,7 @@ integración con Dux (botón con el logo y estado del mando dentro del popout), 
 
 ## 7. Registro de cambios
 
+- 2026-12-08 — Rama de Windows: corregida la ficha, que dejó de mostrar lanzamiento, géneros y requisitos (faltaba un `;` en `GameFacts.qml`).
 - 2026-12-08 — Windows: corregidas las direcciones de las imágenes en caché (`file:///C:/…`); sin ellas no se veían carátulas ni ofertas.
 - 2026-12-08 — Rama `work/windows-prueba`: en Windows ya se descargan carátulas, se registra el historial y la ficha muestra solo requisitos de Windows (falta verlo en la VM).
 - 2026-12-08 — Rama `work/windows-prueba` (sin unir): prueba de viabilidad en Windows (`windows/`, `core/omnia/winplat.py`). Solo Desktop, biblioteca y Steam; probada en la VM: Desktop, detección y lanzamiento de Steam funcionan (`docs/PRUEBA-WINDOWS.md`).
