@@ -16,6 +16,8 @@ static void detach(const QString &program, const QStringList &arguments)
     process.setProcessEnvironment(hostEnvironment());
     process.setProgram(program);
     process.setArguments(arguments);
+    process.setStandardOutputFile(QProcess::nullDevice());
+    process.setStandardErrorFile(QProcess::nullDevice());
     process.startDetached();
 }
 
@@ -387,12 +389,37 @@ public:
             heading(updating ? QObject::tr("Actualización lista") : QObject::tr("Reparación lista"),
                     QObject::tr("Reinicia Omnia para usar la %1.").arg(version));
             check(QObject::tr("Biblioteca y cuentas"), QObject::tr("Sin cambios"), true, QObject::tr("Conservadas"));
-            footer(button(QObject::tr("Más tarde"), "plain", [this] { close(); }),
-                   button(QObject::tr("Reiniciar ahora"), "primary", [this] {
-                       detach("/usr/bin/omnia-suite-update", {"--restart-installed"});
-                       close();
-                   }));
+            auto *later = button(QObject::tr("Más tarde"), "plain", [this] { close(); });
+            auto *restart = button(QObject::tr("Reiniciar ahora"), "primary", [] {});
+            connect(restart, &QPushButton::clicked, this, [this, later, restart] { restartOmnia(later, restart); });
+            footer(later, restart);
         }
+    }
+
+    // Se espera a que termine: así su salida no acaba en la terminal y un fallo se ve aquí.
+    void restartOmnia(QPushButton *later, QPushButton *restart)
+    {
+        busy = true;
+        later->setEnabled(false);
+        restart->setEnabled(false);
+        auto *job = new QProcess(this);
+        job->setProcessEnvironment(hostEnvironment());
+        job->setProcessChannelMode(QProcess::MergedChannels);
+        auto done = [this, job, later, restart](bool ok) {
+            busy = false;
+            job->deleteLater();
+            if (ok) { close(); return; }
+            later->setEnabled(true);
+            restart->setEnabled(true);
+            QMessageBox::warning(this, windowTitle(), QObject::tr("No se pudo reiniciar Omnia. Ciérralo y ábrelo de nuevo."));
+        };
+        connect(job, &QProcess::errorOccurred, this, [done](QProcess::ProcessError error) {
+            if (error == QProcess::FailedToStart) done(false);
+        });
+        connect(job, &QProcess::finished, this, [done](int code, QProcess::ExitStatus status) {
+            done(code == 0 && status == QProcess::NormalExit);
+        });
+        job->start("/usr/bin/omnia-suite-update", {"--restart-installed"});
     }
 
     QString bytes(const char *key) const { return QLocale().formattedDataSize(qint64(plan[key].toDouble()), 1, QLocale::DataSizeTraditionalFormat); }
@@ -617,7 +644,6 @@ int main(int argc, char **argv)
     QTranslator translation;
     if (QLocale().language() == QLocale::English && translation.load(payload.filePath("wizard_en_US.qm")))
         app.installTranslator(&translation);
-    app.setDesktopFileName("org.omnia.installer");
     QFontDatabase::addApplicationFont(payload.filePath("HankenGrotesk.ttf"));
     app.setStyleSheet(STYLE);
     Studio window(payload, app.arguments().contains("--uninstall"));

@@ -54,4 +54,4 @@ Backend (`~/Proyectos/omnia-backend`): `npx vitest run` (346), `python3 -m unitt
 ## 6. Mantener este contexto
 Con **cada cambio**: línea nueva arriba del «Registro de cambios» de `docs/CONTEXTO.md` (fecha, qué, por qué, pruebas) y, si cambia el estado, secciones 4–5 de ese archivo y los pendientes de aquí. `tools/check-context.sh` avisa si hay cambios de código sin tocar CONTEXTO.md; se activa con `git config core.hooksPath .githooks` (solo avisa, no bloquea).
 
-- **Instalador 0.4.0-47 (diseño Estudio + desinstalador)**: el dueño debe probar actualizar, reparar y desinstalar en real (`/tmp/omnia-game-suite-040r47/`).
+- **Instalador 0.4.0-48 (diseño Estudio + desinstalador)**: el dueño debe probar actualizar, reparar y desinstalar en real (`/tmp/omnia-game-suite-040r48/`).
