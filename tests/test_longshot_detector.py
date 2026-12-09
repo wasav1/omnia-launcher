@@ -23,5 +23,5 @@ class LongshotInstall(unittest.TestCase):
         [game] = detector.detect()
         port = game["ports"][0]
         self.assertEqual((game["id"], game["platform"], game["auto"]), ("longshot-default", "sw2", "longshot"))
-        self.assertEqual(port["launch"][1:4], ["play", "--profile", "default"])
+        self.assertEqual(port["launch"][1:4], ["play", "--profile", str(root / "profiles/default")])
         self.assertTrue(port["saves"]["glob"].endswith("profiles/default/saves/save/*/slot_*"))

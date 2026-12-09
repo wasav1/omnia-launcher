@@ -43,7 +43,8 @@ class LongshotDetector(Detector):
             gid = "longshot-" + profile.lower()
             title = "The Legend of Zelda: Ocarina of Time"
             port = {"id": gid + "-main", "name": "Longshot (port de Zelda: Ocarina of Time)", "chips": ["Port nativo"],
-                    "launch": [str(builder), "play", "--profile", profile, "--builds-dir", str(home / "builds")],
+                    "launch": [str(builder), "play", "--profile", str(folder),   # ruta completa: «default» se leería como carpeta relativa
+                                "--builds-dir", str(home / "builds")],
                     "cwd": str(home), "check": str(game), "proc": str(game),
                     "saves": {"glob": str(folder / "saves/save/*/slot_*"), "name": "Ranura {n}"},
                     "s": "Longshot " + str(info.get("name") or "") if isinstance(info, dict) else "Longshot"}
