@@ -142,6 +142,7 @@ public:
                 previous = pattern.match(QString::fromUtf8(legacy.readAll())).captured(1);
             }
         }
+        readFolders();
         dux = QFileInfo::exists("/usr/bin/dms");
         if (!compatible()) flow = Blocked;
         else if (previous.isEmpty()) flow = Install;
@@ -149,6 +150,19 @@ public:
             const int comparison = capture("/usr/bin/vercmp", {version, previous}).toInt();
             flow = comparison > 0 ? Update : comparison == 0 ? Repair : Blocked;
         }
+    }
+
+    // Al reinstalar se proponen las carpetas que Omnia ya tenía guardadas.
+    void readFolders()
+    {
+        QString base = qEnvironmentVariable("XDG_CONFIG_HOME");
+        if (!QDir::isAbsolutePath(base)) base = QDir::home().filePath(".config");
+        QFile file(base + "/omnia/config.json");
+        if (!file.open(QIODevice::ReadOnly)) return;
+        const QJsonObject config = QJsonDocument::fromJson(file.readAll()).object();
+        auto existing = [](const QString &path) { return QDir::isAbsolutePath(path) && QFileInfo(path).isDir() ? path : QString(); };
+        installRoot = existing(config["install_root"].toString());
+        libraryRoot = existing(config["external_roots"].toArray().first().toString());
     }
 
     static bool hyprland()
