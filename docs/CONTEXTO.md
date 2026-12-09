@@ -98,6 +98,7 @@ integración con Dux (botón con el logo y estado del mando dentro del popout), 
 
 ## 7. Registro de cambios
 
+- 2026-12-08 — v0.5.0 publicada (PR #7). Web: la portada pasa a la biblioteca de Big Mode.
 - 2026-12-08 — Versión 0.5.0 preparada (paquete, núcleo, web y `docs/NOTAS-0.5.0.md`). Falta que el dueño suba, una el PR, etiquete `v0.5.0` y publique el borrador.
 - 2026-12-08 — Instalador: la ventana ya no se cierra al abrir Desktop/Big Mode ni al reiniciar; termina con «Cerrar». Instalador 0.4.0-50.
 - 2026-12-08 — Instalador: al reinstalar propone las carpetas guardadas (`install_root` y la primera de `external_roots`) si existen. Instalador 0.4.0-49.

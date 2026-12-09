@@ -55,4 +55,3 @@ Backend (`~/Proyectos/omnia-backend`): `npx vitest run` (346), `python3 -m unitt
 Con **cada cambio**: línea nueva arriba del «Registro de cambios» de `docs/CONTEXTO.md` (fecha, qué, por qué, pruebas) y, si cambia el estado, secciones 4–5 de ese archivo y los pendientes de aquí. `tools/check-context.sh` avisa si hay cambios de código sin tocar CONTEXTO.md; se activa con `git config core.hooksPath .githooks` (solo avisa, no bloquea).
 
 - **Instalador 0.4.0-50 (diseño Estudio + desinstalador)**: el dueño debe probar actualizar, reparar y desinstalar en real (`/tmp/omnia-game-suite-040r50/`).
-- **Release 0.5.0**: PR a `main`, etiqueta `v0.5.0`, publicar el borrador y luego `tools/publicar-web.sh` desde `main`.
