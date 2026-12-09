@@ -13,7 +13,7 @@ Canvas {
     property bool ready: false
     readonly property url resolved: {
         const t = source.toString()
-        return t !== "" && t.charAt(0) === "/" ? "file://" + t : source
+        return t !== "" && t.charAt(0) === "/" ? "file://" + t : /^[A-Za-z]:/.test(t) ? "file:///" + t : source
     }
     renderStrategy: Canvas.Cooperative
     canvasSize: Qt.size(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)))

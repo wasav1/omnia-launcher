@@ -384,6 +384,24 @@ def gamemode_worker(api, mode, sessions, stop: threading.Event, every: float = 0
         api.bus.set_gamemode(mode.status())
 
 
+def _run_windows(args, store, dets, api, stop) -> int:
+    """Prueba de Windows: solo API y biblioteca; sin mando, modo juego, audio, Discord ni D-Bus."""
+    log.info("omnia-core %s escuchando en 127.0.0.1:%d (Windows, prueba)", __version__, api.port)
+    try:
+        while True:
+            try:
+                r = games_refresh.refresh(store, dets)
+                log.info("biblioteca: %d juegos (+%d, -%d)", r["total"], r["added"], r["removed"])
+            except Exception:
+                log.exception("fallo al refrescar la biblioteca")
+            if stop.wait(max(5, args.refresh)):
+                return 0
+    except KeyboardInterrupt:
+        return 0
+    finally:
+        api.stop()
+
+
 def main(argv=None, detectors=None, stop: threading.Event | None = None) -> int:
     cfg = load_config()
     ap = argparse.ArgumentParser(prog="omnia-core")
@@ -436,6 +454,8 @@ def main(argv=None, detectors=None, stop: threading.Event | None = None) -> int:
         log.error("no se pudo abrir el puerto %d: %s", args.port, e)
         return 1
     api.serve()
+    if os.name == "nt":
+        return _run_windows(args, store, dets, api, stop)
     try:        # el archivo de estilo de MangoHud se mantiene al día siempre: un MANGOHUD_CONFIGFILE global puede apuntar a él
         mangohud.ensure(store.dir)
     except Exception as e:

@@ -3,9 +3,13 @@ import os
 import threading
 import time
 
+from . import winplat
+
 
 def scan() -> list:
     """Devuelve las líneas de comando (argumentos unidos por espacios) de los procesos del usuario actual."""
+    if winplat.WINDOWS:
+        return winplat.steam_processes()
     uid, out = os.getuid(), []
     try:
         pids = [p for p in os.listdir("/proc") if p.isdigit()]

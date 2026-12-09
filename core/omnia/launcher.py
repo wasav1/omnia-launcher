@@ -11,6 +11,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from . import winplat
 from .big_mode import graphical_environment
 
 
@@ -71,6 +72,11 @@ def launch(port: dict, gid: str, env: dict | None = None) -> subprocess.Popen:
     if not argv or not all(isinstance(a, str) for a in argv):
         raise ValueError("el port no tiene un comando de lanzamiento válido")
     cwd = os.path.expanduser(port.get("cwd") or "") or None
+    if winplat.WINDOWS:
+        steam = winplat.steam_dir()
+        if argv[0] == "steam" and steam:
+            argv = [str(steam / "steam.exe"), *argv[1:]]
+        return subprocess.Popen(argv, cwd=cwd, env={**os.environ, **(env or {})})
     argv = _longshot_play(argv, cwd)
     argv, cwd = _totk_play(argv, cwd)
     # omnia.service puede arrancar antes de que la sesión gráfica publique WAYLAND_DISPLAY/DISPLAY en systemd --user;

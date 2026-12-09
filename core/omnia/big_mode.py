@@ -1,7 +1,10 @@
 """Present the controller connection prompt independently of the current Omnia surface."""
 
 import errno
-import fcntl
+try:
+    import fcntl
+except ImportError:      # Windows
+    fcntl = None
 import json
 import os
 import re

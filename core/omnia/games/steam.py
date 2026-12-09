@@ -2,6 +2,7 @@
 import re
 from pathlib import Path
 
+from .. import winplat
 from .base import Detector
 from .vdf import parse_vdf
 
@@ -12,6 +13,8 @@ FULLY_INSTALLED = 4      # bit StateFlags de Steam
 def steam_roots(home: Path | None = None) -> list:
     h = Path(home) if home else Path.home()
     cands = [h / ".local/share/Steam", h / ".steam/steam", h / ".var/app/com.valvesoftware.Steam/.local/share/Steam"]
+    if winplat.WINDOWS and not home and winplat.steam_dir():
+        cands.insert(0, winplat.steam_dir())
     seen, out = set(), []
     for c in cands:
         r = c.resolve()

@@ -25,6 +25,8 @@ def cache_dir() -> Path:
 
 
 def runtime_dir() -> Path:
+    if os.name == "nt":      # %LOCALAPPDATA% ya es privado del usuario
+        return Path(os.environ["LOCALAPPDATA"]) / APP / "run"
     base = os.environ.get("XDG_RUNTIME_DIR", "")
     if base and os.path.isabs(base):
         return Path(base) / APP

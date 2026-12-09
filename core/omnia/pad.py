@@ -6,7 +6,10 @@
 `python -m omnia.pad --monitor` imprime los eventos crudos para calibrar un mando nuevo.
 La etiqueta del botón (A/B/X/Y) sigue la del mando: en Nintendo A es el botón derecho; confirmar es siempre «A».
 """
-import fcntl
+try:
+    import fcntl
+except ImportError:      # Windows
+    fcntl = None
 import os
 import re
 import select

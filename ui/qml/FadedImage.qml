@@ -20,7 +20,7 @@ Canvas {
     readonly property url resolved: {
         if (fallback !== "") return fallback
         const t = source.toString()
-        return t !== "" && t.charAt(0) === "/" ? "file://" + t : source
+        return t !== "" && t.charAt(0) === "/" ? "file://" + t : /^[A-Za-z]:/.test(t) ? "file:///" + t : source
     }
     renderStrategy: Canvas.Cooperative
     canvasSize: Qt.size(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)))     // un ancho fraccionario deja el lienzo en blanco
