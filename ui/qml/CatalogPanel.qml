@@ -143,8 +143,82 @@ GlassPanel {
                     onClicked: { cat.manager.exploreFilter = chip.modelData.k; grid.contentY = 0 } }
             }
         }
+        ComboBox {
+            id: consoleCombo
+            objectName: "consoleFilter"
+            visible: cat.consolesVisible
+            width: 176; height: Theme.size.chip + 2
+            model: cat.consoleOptions
+            textRole: "label"
+            currentIndex: Math.max(0, cat.consoleOptions.findIndex(o => o.slug === cat.manager.exploreConsole))
+            onActivated: index => cat.pickConsole(index)
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            contentItem: Row {
+                leftPadding: 12; rightPadding: 26; spacing: 6
+                LucideIcon { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; name: "gamepad-2"; color: cat.manager.exploreConsole ? Theme.color.accentLight : Theme.color.muted }
+                Text { anchors.verticalCenter: parent.verticalCenter; width: consoleCombo.width - 58; text: consoleCombo.displayText; elide: Text.ElideRight
+                       color: cat.manager.exploreConsole ? Theme.color.accentLight : Theme.color.soft
+                       font.family: Theme.font.family; font.pixelSize: Theme.font.size.small; font.weight: Font.DemiBold }
+            }
+            background: Rectangle {
+                radius: height / 2
+                color: cat.manager.exploreConsole ? Theme.color.accentSoft : Theme.color.inset
+                border.color: consoleCombo.activeFocus || consoleCombo.popup.visible || cat.manager.exploreConsole ? Theme.color.accent : Theme.color.glassBorder
+            }
+            indicator: LucideIcon { x: consoleCombo.width - width - 10; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; name: "chevron-down"; color: Theme.color.muted }
+            delegate: ItemDelegate {
+                id: consoleOption
+                required property var modelData
+                required property int index
+                width: consoleCombo.popup.width - 8; height: 30
+                highlighted: consoleCombo.highlightedIndex === index
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                contentItem: Text { text: consoleOption.modelData.label; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter; leftPadding: 4
+                                    color: consoleOption.index === consoleCombo.currentIndex ? Theme.color.accentLight : Theme.color.ink
+                                    font.family: Theme.font.family; font.pixelSize: Theme.font.size.small
+                                    font.weight: consoleOption.index === consoleCombo.currentIndex ? Font.DemiBold : Font.Normal }
+                background: Rectangle { radius: Theme.radius.sm - 4; color: consoleOption.highlighted ? Theme.color.accentSoft : "transparent" }
+            }
+            popup: Popup {
+                y: consoleCombo.height + 4
+                width: Math.max(consoleCombo.width, 200)
+                height: Math.min(contentItem.implicitHeight + 8, 380)
+                padding: 4
+                contentItem: ListView {
+                    clip: true; implicitHeight: contentHeight
+                    model: consoleCombo.popup.visible ? consoleCombo.delegateModel : null
+                    currentIndex: consoleCombo.highlightedIndex
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                }
+                background: Rectangle { radius: Theme.radius.md; color: "#F70E1622"; border.color: Theme.color.glassBorderStrong }
+            }
+        }
     }
 
+    // ---------------- consolas de los ports (solo con «Todas» u «Omnia (ports)»)
+    // Desplegable al final de la fila de tiendas. Con teclado: Tab llega a él, ↑/↓ cambian de consola
+    // y Espacio abre la lista.
+    readonly property bool consolesVisible: (cat.manager.exploreFilter === "all" || cat.manager.exploreFilter === "omnia")
+                                            && (cat.manager.catalogConsoles || []).length > 0
+    readonly property var consoleOptions: [{ slug: "", label: qsTr("Todas las consolas") }].concat(
+        (cat.manager.catalogConsoles || []).map(p => ({ slug: p.slug, label: cat.shortConsole(p) })))
+    function shortConsole(p) {
+        const names = { nes: "NES", snes: "SNES", n64: "N64", gb: "Game Boy", gbc: "Game Boy Color", gba: "GBA", nds: "DS", "3ds": "3DS",
+                        gamecube: "GameCube", wii: "Wii", wiiu: "Wii U", switch: "Switch", switch2: "Switch 2", vb: "Virtual Boy",
+                        ps1: "PS1", ps2: "PS2", ps3: "PS3", ps4: "PS4", ps5: "PS5", psp: "PSP", psvita: "PS Vita",
+                        genesis: "Genesis", s32x: "32X", gg: "Game Gear", saturn: "Saturn", pce: "PC Engine", cdi: "CD-i",
+                        xseries: "Xbox Series", amiga: "Amiga", mobile: qsTr("Móvil"), pc: "PC" }
+        return names[p.slug] || p.name || p.slug
+    }
+    function pickConsole(index) {
+        const count = consoleOptions.length
+        const i = Math.max(0, Math.min(count - 1, index))
+        if (cat.manager.exploreConsole !== consoleOptions[i].slug) {
+            cat.manager.exploreConsole = consoleOptions[i].slug
+            grid.contentY = 0
+        }
+    }
     Item {
         id: notice
         anchors { left: parent.left; right: parent.right; top: sources.bottom; leftMargin: cat.pad; rightMargin: cat.pad; topMargin: visible ? 8 : 0 }

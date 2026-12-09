@@ -1,10 +1,11 @@
 """Entrega 4: añadir juegos desde una carpeta sin elegir el tipo, varios a la vez, y nombres parecidos para ficha y arte."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from omnia import online_catalog
+from omnia import library_paths, online_catalog
 from omnia.api import Api, ApiError
 from omnia.service import art_queries, sync_unlinked_art
 from omnia.store import Store
@@ -52,6 +53,38 @@ class AddScanTests(unittest.TestCase):
         zelda = next(i for i in items if i["type"] == "rom" and "Ocarina" in i["name"])
         self.assertEqual(zelda["portKey"], port["key"])          # la ROM sabe que su port está en la misma carpeta
         self.assertEqual([i["type"] for i in items], sorted((i["type"] for i in items), key=["port", "game", "rom"].index))
+
+    def test_totk_port_wins_over_the_dump_it_keeps_inside(self):
+        built = self.games / "totk-pc-recomp" / "recompToK"
+        script(built / "totk")
+        (built / "totk-install.json").write_text("{}")
+        npdm = bytearray(0x200)     # volcado válido: NPDM con Title ID base y NSO con su build ID
+        npdm[:4], npdm[0x70:0x74], npdm[0x100:0x104] = b"META", (0x100).to_bytes(4, "little"), b"ACI0"
+        npdm[0x110:0x118] = (0x0100F2C0115B6000).to_bytes(8, "little")
+        (built / "exefs").mkdir()
+        (built / "exefs" / "main.npdm").write_bytes(npdm)
+        (built / "exefs" / "main").write_bytes(b"NSO0" + bytes(0x3c) + bytes(range(1, 33)))
+        (built / "romfs").mkdir()
+        (built / "romfs" / "data.bin").write_bytes(bytes(64))
+        items = self.api.add_scan({"path": str(self.games)})["items"]
+        self.assertEqual([(i["type"], i["path"]) for i in items], [("port", str(built / "totk"))])
+
+    def test_adding_from_a_removed_folder_shows_only_that_game(self):
+        script(self.games / "Longshot" / "bin" / "longshot")
+        script(self.games / "Otro" / "otro")
+        for item in self.api.add_scan({"path": str(self.games)})["items"]:
+            self.api.add_batch({"_body": {"items": [item]}})
+        config = {"excluded_external_roots": [str(self.games)]}
+        (self.store.dir / "config.json").write_text(json.dumps(config))
+        items = self.api.add_scan({"path": str(self.games)})["items"]
+        self.assertEqual([i["existingId"] for i in items], ["", ""])
+        port = next(i for i in items if i["type"] == "port")
+        self.assertEqual(self.api.add_batch({"_body": {"items": [port]}})["failed"], [])
+        shown = [g for g in self.store.games() if any(library_paths.port_visible(g, p, config) for p in g["ports"])]
+        self.assertEqual([g["name"] for g in shown], [port["name"]])
+        self.assertEqual(len(self.store.games()), 2)
+        library_paths.forget_reveals(self.store, str(self.games))
+        self.assertFalse(any(p.get("user_added") for g in self.store.games() for p in g["ports"]))
 
     def test_batch_adds_several_and_marks_them_as_existing(self):
         n64_rom(self.games / "Mario Kart 64 (U).z64", b"MARIOKART64")

@@ -494,6 +494,16 @@ Item {
                 }
                 SettingRow {
                     visible: settings.section === "bigmode"
+                    title: qsTr("El botón central del mando abre Omnia")
+                    description: !settings.api.guideButton.enabled || !settings.api.guideButton.steam_found
+                        ? qsTr("El botón Xbox, PS o Home abre Big Mode o lo trae al frente. Con un juego abierto sigue siendo del juego.")
+                        : settings.api.guideButton.steam_pending
+                          ? qsTr("Cierra Steam una vez para que deje de usar este botón; Omnia lo ajusta solo.")
+                          : qsTr("El botón Xbox, PS o Home abre Big Mode o lo trae al frente. Steam ya no lo usa fuera de los juegos; su overlay sigue igual.")
+                    SettingSwitch { value: settings.api.guideButton.enabled !== false; onChangeRequested: v => settings.api.setGuideButton(v, settings.saved) }
+                }
+                SettingRow {
+                    visible: settings.section === "bigmode"
                     divider: false
                     title: qsTr("Abrir Big Mode")
                     description: qsTr("A pantalla completa, para jugar con mando.")

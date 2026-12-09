@@ -126,6 +126,10 @@ def _get(path: str, params: dict[str, str] | None = None, *, base: Path | None =
         return {"data": [], "meta": {}, "stale": False, "offline": True, "warning": str(exc)}
 
 
+def _truthy(value) -> bool:
+    return value is True or str(value or "").strip().lower() in ("1", "true")
+
+
 def list_games(query: dict | None = None, *, base: Path | None = None, opener=None) -> dict:
     """Lista pública filtrable. La respuesta siempre conserva items/meta y estado de caché."""
     query = query or {}
@@ -146,6 +150,8 @@ def list_games(query: dict | None = None, *, base: Path | None = None, opener=No
         params["platform"] = platform
     if compatibility in _COMPAT:
         params["compatibility"] = compatibility
+    if _truthy(query.get("installable")):
+        params["installable"] = "true"     # solo fichas con un paquete de instalación publicado
     params["sort"] = sort if sort in _SORTS else "updatedAt"
     params["order"] = "asc" if order == "asc" else "desc"
     response = _get("/games", params, base=base, opener=opener)
@@ -542,8 +548,9 @@ def download_artwork(url: str, *, opener=None, provider=False, news=False) -> tu
     return raw, mime
 
 
-def list_platforms(*, base: Path | None = None, opener=None) -> dict:
-    response = _get("/platforms", base=base, opener=opener)
+def list_platforms(installable=False, *, base: Path | None = None, opener=None) -> dict:
+    """Plataformas del catálogo; con `installable`, solo las que tienen algún port con paquete publicado."""
+    response = _get("/platforms", {"installable": "true"} if _truthy(installable) else None, base=base, opener=opener)
     return {**response, "items": response.get("data") if isinstance(response.get("data"), list) else []}
 
 

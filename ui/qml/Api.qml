@@ -59,6 +59,7 @@ QtObject {
     property string uiSoundPack: "omnia"
     property var uiSoundPacks: []
     property bool introEnabled: true        // animación de bienvenida de Big Mode
+    property bool tipsSeen: true            // consejos de Big Mode ya vistos (true hasta leer los ajustes: no salen sin saberlo)
     property string userName: ""          // a quién saluda la bienvenida (elegido o el del sistema)
     property string displayName: ""        // el elegido en Ajustes (vacío = el del sistema)
     property bool prefsLoaded: false        // ya se leyeron los ajustes del núcleo
@@ -68,6 +69,7 @@ QtObject {
     property var newsStores: ["omnia", "steam", "epic", "gog", "amazon"]   // tiendas con novedades (Ajustes → Novedades)
     // modo juego de Omnia: perfil de energía mientras se juega ("" sin cambios) y GameMode de Feral
     property var gameModeSettings: ({ enabled: true, profile: "performance", feral: true, feral_installed: false })
+    property var guideButton: ({ enabled: true, steam_found: false, steam_pending: false })   // botón central del mando abre Omnia
     property string currency: "USD"         // moneda de los precios (Ajustes → General); la del sistema si `currencyAuto`
     property bool currencyAuto: true
     property string currencySystem: "USD"
@@ -300,6 +302,7 @@ QtObject {
                 if (Array.isArray(body.news_stores)) api.newsStores = body.news_stores
                 api.applyCurrency(body)
                 if (body.game_mode) api.gameModeSettings = body.game_mode
+                if (body.guide_button) api.guideButton = body.guide_button
                 api.fpsLimit = Number(body.fps_limit) || 0
                 api.hudVisible = body.hud_visible !== false
                 api.updateCheck = body.update_check !== false
@@ -310,6 +313,7 @@ QtObject {
                 api.uiSoundPack = body.ui_sound_pack || "omnia"
                 api.uiSoundPacks = body.ui_sound_packs || []
                 api.introEnabled = body.intro_enabled !== false
+                api.tipsSeen = body.tips_seen === true
                 api.userName = body.user_name || ""
                 api.displayName = body.display_name || ""
                 api.prefsLoaded = true
@@ -340,7 +344,7 @@ QtObject {
     function catalogGames(options, done) {
         options = options || {}
         let params = []
-        for (let key of ["page", "pageSize", "q", "platform", "compatibility", "sort", "order"]) {
+        for (let key of ["page", "pageSize", "q", "platform", "compatibility", "installable", "sort", "order"]) {
             if (options[key] !== undefined && options[key] !== null && String(options[key]) !== "")
                 params.push(encodeURIComponent(key) + "=" + encodeURIComponent(String(options[key])))
         }
@@ -355,8 +359,9 @@ QtObject {
             if (done) done(status, body)
         })
     }
-    function catalogPlatforms(done) {
-        call("GET", "/catalog/platforms", function (status, body) {
+    // installable: solo las consolas con algún port que tiene paquete publicado.
+    function catalogPlatforms(done, installable) {
+        call("GET", "/catalog/platforms" + (installable ? "?installable=true" : ""), function (status, body) {
             if (body && body.baseUrl) api.catalogBaseUrl = body.baseUrl
             if (done) done(status, body)
         })
@@ -563,6 +568,12 @@ QtObject {
             if (done) done(status, body)
         }, changes)
     }
+    function setGuideButton(on, done) {
+        call("POST", "/settings/guide-button", function(status, body) {
+            if (status === 200 && body && body.guide_button) api.guideButton = body.guide_button
+            if (done) done(status, body)
+        }, { enabled: on })
+    }
     function gameProfileLabel(p) { return p === "power-saver" ? qsTr("Ahorro de energía") : p === "performance" ? qsTr("Rendimiento") : qsTr("Sin cambios") }
     function applyCurrency(body) {
         if (!body || !body.currency) return
@@ -603,6 +614,12 @@ QtObject {
             if (status === 200) { api.userName = body.user_name || ""; api.displayName = body.display_name || "" }
             if (done) done(status, body)
         }, {display_name: name})
+    }
+    function setTipsSeen(seen, done) {
+        call("POST", "/settings/tips", function(status, body) {
+            if (status === 200) api.tipsSeen = body.tips_seen === true
+            if (done) done(status, body)
+        }, {seen: seen})
     }
     function setIntro(enabled, done) {
         call("POST", "/settings/intro", function(status, body) {

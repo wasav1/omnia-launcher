@@ -78,6 +78,7 @@ Item {
             out.push({ id: "myname", kind: "action", label: qsTr("Tu nombre en la bienvenida"), desc: a.displayName ? qsTr("Te saluda como «%1». Déjalo vacío para usar el nombre de tu usuario.").arg(a.displayName) : qsTr("Ahora te saluda con el nombre de tu usuario (%1).").arg(a.userName || "—"), text: qsTr("Cambiar") })
             out.push({ id: "intro", kind: "toggle", label: qsTr("Pantalla de bienvenida"), desc: qsTr("Animación con sonido al abrir Big Mode. Se salta pulsando cualquier tecla o botón."), on: a.introEnabled })
             out.push({ id: "introplay", kind: "action", label: qsTr("Ver la bienvenida otra vez"), desc: "", text: qsTr("Reproducir") })
+            out.push({ id: "tipsplay", kind: "action", label: qsTr("Ver los consejos otra vez"), desc: qsTr("Los consejos de botones que salen después de la bienvenida la primera vez."), text: qsTr("Ver") })
         } else if (set.tab === 2) {
             const o = set.audio.output || {}, m = set.audio.input || {}
             if (!set.audio.output) { out.push({ id: "loading", kind: "info", label: qsTr("Leyendo los dispositivos de audio…"), desc: "" }); return out }
@@ -99,6 +100,12 @@ Item {
                 out.push({ id: "inmute", kind: "toggle", label: qsTr("Silenciar el micrófono"), desc: "", on: !!m.muted })
             }
         } else if (set.tab === 3) {
+            const gb = a.guideButton || {}
+            H(qsTr("Todos los mandos"))
+            out.push({ id: "guide", kind: "toggle", label: qsTr("El botón central abre Omnia"),
+                       desc: gb.enabled !== false && gb.steam_pending ? qsTr("Cierra Steam una vez para que deje de usar este botón; Omnia lo ajusta solo.")
+                                                                      : qsTr("El botón Xbox, PS o Home abre Big Mode o lo trae al frente. Con un juego abierto sigue siendo del juego."),
+                       on: gb.enabled !== false })
             if (!set.padsLoaded) out.push({ id: "loading", kind: "info", label: qsTr("Buscando mandos…"), desc: "" })
             else if (!set.pads.length) out.push({ id: "nopad", kind: "info", label: qsTr("No hay ningún mando conectado"), desc: qsTr("Conecta uno por USB o Bluetooth y aparecerá aquí.") })
             for (const p of set.pads) {
@@ -279,6 +286,7 @@ Item {
         case "scan": a.call("POST", "/library/refresh", function(st) { a.refresh(); a.notify(st === 200 ? qsTr("Biblioteca actualizada.") : qsTr("No se pudo actualizar la biblioteca.")) }); set.play("confirm"); break
         case "snd": a.uiSounds = !r.on; a.setSounds({ enabled: !r.on }, function(st, b) { set.saved(st, b); set.play("toggle") }); break
         case "gm": a.setGameMode({ enabled: !r.on }, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
+        case "guide": a.setGuideButton(!r.on, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
         case "gmferal": a.setGameMode({ feral: !r.on }, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
         case "pack": case "lang": case "cur": case "gmprofile": case "out": case "in": case "pfam": set.cycle(r, 1); break
         case "sndtest": set.runSoundTest(); break
@@ -289,6 +297,7 @@ Item {
         }
         case "intro": a.setIntro(!r.on, function(st, b) { set.saved(st, b) }); set.play("toggle"); break
         case "introplay": set.play("confirm"); set.host.playIntro(); break
+        case "tipsplay": set.play("confirm"); set.host.showTips(); break
         case "outmute": case "inmute": {
             const t = r.id === "outmute" ? "output" : "input"
             a.setAudioLevel(t, { muted: !r.on }, function(st, b) { if (st === 200) { const au = Object.assign({}, set.audio); au[t] = Object.assign({}, au[t], { volume: b.volume, muted: b.muted }); set.audio = au } else set.saved(st, b) })

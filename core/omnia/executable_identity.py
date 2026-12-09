@@ -8,6 +8,7 @@ import struct
 import unicodedata
 from pathlib import Path
 
+from . import port_catalog
 from . import library_metadata, online_catalog
 from .stores.base import StoreError
 
@@ -275,13 +276,17 @@ def scan_folder(folder, roots, games, steam_library=None, *, max_files=3000, max
         current_path = Path(current)
         depth = len(current_path.relative_to(root).parts)
         dirs[:] = sorted(name for name in dirs if not name.startswith(".") and not (current_path / name).is_symlink()) if depth < max_depth else []
+        installed = port_catalog.installed_executables(current_path)
+        if installed:     # solo el juego: ni el instalador ni las herramientas del port
+            dirs[:] = []
+            files = [str(file.relative_to(current_path)) for file in installed]
         for filename in sorted(files):
             visited += 1
             if visited > max_files or len(candidates) >= max_results:
                 break
             path = current_path / filename
             try:
-                if path.is_symlink() or not path.is_file() or path.stat().st_size > 512 * 1024 * 1024:
+                if path.is_symlink() or not path.is_file() or (not installed and path.stat().st_size > 512 * 1024 * 1024):
                     continue
             except OSError:
                 continue

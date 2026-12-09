@@ -2,9 +2,12 @@
 
 import errno
 import fcntl
+import json
 import os
+import re
 import shlex
 import subprocess
+import time
 
 from . import paths
 from .events import EventBus
@@ -89,6 +92,12 @@ class ConnectionPrompt:
             if self.process is None:
                 self.bus.set_pad(False)
 
+    def open_big_mode(self):
+        """Abre Big Mode en su propia ventana (botón central del mando)."""
+        if self.launched_big_mode is not None and self.launched_big_mode.poll() is None:
+            return
+        self.launched_big_mode = self._launch("--window")
+
     def consume(self, key):
         if self.process is None or self.process.poll() is not None or not self.bus.pad["connected"]:
             return False
@@ -97,4 +106,61 @@ class ConnectionPrompt:
             return False
         if key in ("l", "r", "A", "B"):
             self.bus.push(key)
+        return True
+
+
+# --- botón central del mando (Xbox / PS / Home): abre Big Mode o lo trae al frente -------------------------------------------------
+BIG_MODE_TITLE = "^Omnia Big ?Mode$"         # «Omnia BigMode» (ventana propia) y «Omnia Big Mode» (la que abre Desktop)
+
+
+def _hyprctl(args, run=subprocess.run, env=None):
+    try:
+        result = run(["hyprctl", *args], capture_output=True, text=True, timeout=2, env=env)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def focused(run=subprocess.run, env=None):
+    """¿Big Mode tiene el foco? True/False en Hyprland; None si no se puede saber (otro escritorio)."""
+    out = _hyprctl(["activewindow", "-j"], run, env)
+    if out is None:
+        return None
+    try:
+        title = (json.loads(out) or {}).get("title", "")
+    except ValueError:
+        return None
+    return bool(re.match(BIG_MODE_TITLE, title or ""))
+
+
+def focus(run=subprocess.run, env=None) -> bool:
+    """Trae Big Mode al frente en Hyprland: sintaxis Lua (0.55+) y, si no la entiende, la clásica."""
+    if _hyprctl(["dispatch", 'hl.dsp.focus({ window = "title:%s" })' % BIG_MODE_TITLE], run, env) == "ok":
+        return True
+    return _hyprctl(["dispatch", "focuswindow", "title:" + BIG_MODE_TITLE], run, env) == "ok"
+
+
+class GuideButton:
+    """Decide qué hace el botón central: con un juego abierto no es de Omnia (el overlay de Steam sigue funcionando);
+    con Big Mode cerrado lo abre; con Big Mode abierto pero detrás de otra ventana lo trae al frente; con Big Mode al
+    frente sigue su función normal dentro de Big Mode (menú contextual)."""
+
+    def __init__(self, enabled, game_running, launch, is_open=is_open, focused=focused, focus=focus, cooldown=1.5):
+        self.enabled, self.game_running, self.launch = enabled, game_running, launch
+        self.is_open, self.focused, self.focus = is_open, focused, focus
+        self.cooldown = cooldown
+        self._at = -cooldown
+
+    def consume(self, key, now=None) -> bool:
+        if key != "MODE" or not self.enabled() or self.game_running():
+            return False
+        if self.is_open():
+            if self.focused() is not False:
+                return False                    # al frente (o no se sabe): el botón sigue siendo de Big Mode
+            self.focus()
+            return True
+        now = time.monotonic() if now is None else now
+        if now - self._at >= self.cooldown:     # mientras arranca, otra pulsación no abre una segunda ventana
+            self._at = now
+            self.launch()
         return True

@@ -11,6 +11,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from .big_mode import graphical_environment
+
 
 def _unit_name(gid: str) -> str:
     return 'omnia-game-{}-{:d}'.format(re.sub(r"[^A-Za-z0-9]+", "-", gid)[:40].strip("-"), int(time.time()))
@@ -71,7 +73,9 @@ def launch(port: dict, gid: str, env: dict | None = None) -> subprocess.Popen:
     cwd = os.path.expanduser(port.get("cwd") or "") or None
     argv = _longshot_play(argv, cwd)
     argv, cwd = _totk_play(argv, cwd)
-    process_env = {**os.environ, **(env or {})}
+    # omnia.service puede arrancar antes de que la sesión gráfica publique WAYLAND_DISPLAY/DISPLAY en systemd --user;
+    # se leen al lanzar (como Big Mode) para que el juego sepa dónde abrir su ventana.
+    process_env = {**graphical_environment(), **(env or {})}
     # AppImage normally mounts its SquashFS through fusermount, whose setuid
     # elevation is blocked by omnia.service's NoNewPrivileges=true. Extract to
     # a temporary directory instead; this keeps the service hardening enabled.

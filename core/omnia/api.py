@@ -42,6 +42,7 @@ from . import (
     roms,
     saves,
     security,
+    steam_guide,
     store_deals,
     store_news,
     system,
@@ -104,6 +105,7 @@ class Api:
         self.desktop_visible = True          # lo actualiza el vigilante de ventanas de KWin (D-Bus); por defecto se asume activo
         self._gate_t, self._gate_v = 0.0, True
         self.gamemode = None                       # lo asigna el servicio (gamemode.GameMode)
+        self.steam_guide = None                    # lo asigna el servicio (steam_guide.SteamGuide)
         self.sessions = None                       # lo asigna el servicio (sessions.Sessions)
         self.menu_open, self._last_poll = False, 0.0       # el Big Menu abierto lo comunica la UI; _last_poll evita un estado atascado
         self.routes = {
@@ -122,6 +124,7 @@ class Api:
             "/settings/news": ("POST", True, self.settings_news),
             "/settings/currency": ("POST", True, self.settings_currency),
             "/settings/game-mode": ("POST", True, self.settings_game_mode),
+            "/settings/guide-button": ("POST", True, self.settings_guide_button),
             "/settings/performance": ("POST", True, self.settings_performance),
             "/settings/power-profile": ("POST", True, self.settings_power_profile),
             "/system/power": ("GET", True, self.system_power),
@@ -131,6 +134,7 @@ class Api:
             "/settings/mangohud": ("POST", True, self.settings_mangohud),
             "/settings/sounds": ("POST", True, self.settings_sounds),
             "/settings/intro": ("POST", True, self.settings_intro),
+            "/settings/tips": ("POST", True, self.settings_tips),
             "/settings/profile": ("POST", True, self.settings_profile),
             "/audio/devices": ("GET", True, self.audio_devices),
             "/audio/input/set": ("POST", True, self.audio_input_set),
@@ -472,12 +476,14 @@ class Api:
                 "news_stores": self._news_stores(cfg),
                 **self._currency_settings(cfg, language),
                 "game_mode": self._game_mode_settings(cfg),
+                "guide_button": self._guide_button_settings(cfg),
                 **mangohud.options_from(self.store.dir),
                 "update_check": cfg.get("update_check", True) is not False,
                 "mangohud": cfg.get("mangohud_enabled", False) is True, "mangohud_installed": bool(shutil.which("mangohud")),
                 "ui_sounds": cfg.get("ui_sounds", True) is not False, "ui_sound_volume": self._sound_volume(cfg),
                 "ui_sound_pack": self._sound_pack(cfg), "ui_sound_packs": sounds.packs(),
-                "intro_enabled": cfg.get("intro_enabled", True) is not False, "user_name": self._display_name(cfg),
+                "intro_enabled": cfg.get("intro_enabled", True) is not False, "tips_seen": cfg.get("tips_seen", False) is True,
+                "user_name": self._display_name(cfg),
                 "display_name": self._clean_name(cfg.get("display_name"))}
 
     def settings_language(self, q):
@@ -611,6 +617,14 @@ class Api:
             raise ApiError(400, "enabled debe ser verdadero o falso.")
         self._update_config(intro_enabled=body["enabled"])
         return {"ok": True, "intro_enabled": body["enabled"]}
+
+    def settings_tips(self, q):
+        """Consejos de Big Mode tras la bienvenida: `seen` true los da por vistos; false hace que vuelvan a salir."""
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        if not isinstance(body.get("seen"), bool):
+            raise ApiError(400, "seen debe ser verdadero o falso.")
+        self._update_config(tips_seen=body["seen"])
+        return {"ok": True, "tips_seen": body["seen"]}
 
     # --- audio: salida y micrófono con volumen y silencio ---
     def audio_devices(self, q):
@@ -1162,7 +1176,7 @@ class Api:
         return {**result, "baseUrl": online_catalog.PUBLIC_ORIGIN}
 
     def catalog_platforms(self, q):
-        return {**online_catalog.list_platforms(), "baseUrl": online_catalog.PUBLIC_ORIGIN}
+        return {**online_catalog.list_platforms(q.get("installable")), "baseUrl": online_catalog.PUBLIC_ORIGIN}
 
     def catalog_rom_identifiers(self, q):
         return {**online_catalog.list_rom_identifiers(q.get("platform", "")), "baseUrl": online_catalog.PUBLIC_ORIGIN}
@@ -1605,6 +1619,38 @@ class Api:
         gm = gamemode.settings(load_json(self.store.dir / "config.json", {}))
         return {"OMNIA_GAMEMODE": "1"} if gm["enabled"] and gm["feral"] and shutil.which("gamemoderun") else {}
 
+    def config(self) -> dict:
+        cfg = load_json(self.store.dir / "config.json", {})
+        return cfg if isinstance(cfg, dict) else {}
+
+    def _guide_button_settings(self, cfg) -> dict:
+        """Botón central del mando: abre Omnia; `steam_pending`: falta cerrar Steam para que lo suelte."""
+        on = steam_guide.enabled(cfg)
+        pending = False
+        if self.steam_guide is not None:
+            try:
+                pending = self.steam_guide.pending(on)
+            except OSError:
+                pending = False
+        return {"enabled": on, "steam_found": bool(steam_guide.steam_roots(Path.home())), "steam_pending": pending}
+
+    def settings_guide_button(self, q):
+        body = q.get("_body") if isinstance(q.get("_body"), dict) else {}
+        if not isinstance(body.get("enabled"), bool):
+            raise ApiError(400, "enabled debe ser verdadero o falso.")
+        cfg = self._update_config(guide_button=body["enabled"])
+        if self.steam_guide is not None:
+            try:
+                self.steam_guide.sync(body["enabled"])      # con Steam cerrado se aplica ya; si no, al cerrarlo
+            except OSError:
+                pass
+        return {"ok": True, "guide_button": self._guide_button_settings(cfg)}
+
+    def game_open(self) -> bool:
+        """¿Hay un juego de la biblioteca abierto? (mismo cálculo que silencia el mando en la estantería)."""
+        self.pad_gate()
+        return not self._gate_v
+
     def _game_mode_settings(self, cfg) -> dict:
         gm = gamemode.settings(cfg if isinstance(cfg, dict) else {})
         return {"enabled": gm["enabled"], "profile": gm["profile"], "feral": gm["feral"], "feral_installed": bool(shutil.which("gamemoderun"))}
@@ -1815,6 +1861,8 @@ class Api:
             cfg["external_roots"] = roots
             from .store import write_json_atomic
             write_json_atomic(config_path, cfg)
+            if action != "add":
+                library_paths.forget_reveals(self.store, path)
 
         def rescan():                       # las ROMs de la carpeta aparecen sin esperar al siguiente refresco periódico
             try:
@@ -1911,6 +1959,8 @@ class Api:
         if body.get("inspectExecutable") is True:
             suggested = self.game_suggest({"path": body.get("exe")})
             if suggested.get("existingId"):
+                if self._reveal(suggested["existingId"]):
+                    self.bus.games_changed()
                 return {"ok": True, "id": suggested["existingId"], "existing": True}
             identity = suggested.get("identity")
             # Keep the executable's identified title for artwork lookup even if
@@ -1931,6 +1981,7 @@ class Api:
                                 identity=identity, catalog_slug=slug, art_title=art_title)
         except manual.ManualError as e:
             raise ApiError(400, str(e))
+        self._reveal(g["id"])
         self.bus.games_changed()
         return {"ok": True, "id": g["id"], "suggest": templates.suggest_dirs(g["ports"][0].get("cwd", ""))}
 
@@ -1983,11 +2034,13 @@ class Api:
             raise ApiError(400, "No se pudo leer el ejecutable del juego.") from exc
         if templates.bedrock_on_linux_appimage(str(path)):
             return {"name": "Minecraft Bedrock", "kind": "port", "template": "bedrock-on-linux",
-                    "platform": "pc", "recognized": "BedrockOnLinux · Minecraft Bedrock"}
+                    "platform": "pc", "recognized": "BedrockOnLinux · Minecraft Bedrock",
+                    **({"existingId": result["existingId"]} if result.get("existingId") else {})}
         recognized = port_catalog.identify(str(path))
         if recognized:
             return {"name": recognized["game"], "kind": "port", "template": recognized["template"],
-                    "platform": recognized["platform"], "recognized": recognized["port"]}
+                    "platform": recognized["platform"], "recognized": recognized["port"],
+                    **({"existingId": result["existingId"]} if result.get("existingId") else {})}
         return result
 
     def game_scan_folder(self, q):
@@ -2020,7 +2073,7 @@ class Api:
                 name = folder
         item = {"type": "game", "path": path, "name": name, "kind": candidate.get("kind", "native"),
                 "template": "", "platform": candidate.get("platform", "pc"), "recognized": candidate.get("recognized", ""),
-                "existingId": candidate.get("existingId", "")}
+                "existingId": self._listed_id(candidate.get("existingId", ""))}
         if templates.bedrock_on_linux_appimage(path):
             item.update(type="port", name="Minecraft Bedrock", kind="port", template="bedrock-on-linux",
                         recognized="BedrockOnLinux · Minecraft Bedrock")
@@ -2118,9 +2171,17 @@ class Api:
             rom_scan = {"items": [], "truncated": False}
         rom_items = []
         dumps = [r["path"] for r in rom_scan.get("items", []) if r.get("format") == "folder"]
-        exe_items = [i for i in exe_items if not any(i["path"].startswith(d.rstrip("/") + "/") for d in dumps)]
+        # Un port instalado (TOTK Recomp) guarda dentro los archivos extraídos del juego: gana el port, no ese volcado.
+        built = [i["path"] for i in exe_items if i["type"] == "port"]
+        owned = [d for d in dumps if any(path.startswith(d.rstrip("/") + "/") for path in built)]
+        rom_scan["items"] = [r for r in rom_scan.get("items", [])
+                             if not any(r["path"] == d or r["path"].startswith(d.rstrip("/") + "/") for d in owned)]
+        exe_items = [i for i in exe_items if i["type"] == "port"
+                     or not any(i["path"].startswith(d.rstrip("/") + "/") for d in dumps)]
         for rom in rom_scan.get("items", []):
             owner = self._rom_owner(rom["path"])
+            if owner and not self._listed_id(owner["id"]):
+                owner = None
             emulators = rom.get("emulators") or []
             item = {"type": "rom", "path": rom["path"], "name": rom["name"] if rom.get("format") == "folder" else clean_title(rom.get("fileName", ""), rom["name"]),
                     "platform": rom["system"], "system": rom["system"], "systemName": rom.get("systemName", ""),
@@ -2210,6 +2271,8 @@ class Api:
                 check = os.path.realpath(os.path.expanduser(check_path)) if isinstance(check_path, str) and check_path else ""
                 argv = existing_port.get("launch") or []
                 if check == candidate["path"] or (isinstance(argv, list) and candidate["path"] in argv):
+                    if self._reveal(existing["id"]):
+                        return {"ok": True, "id": existing["id"], "name": existing.get("name", ""), "existing": True}
                     raise ApiError(409, f"Esta ROM ya está en la biblioteca como {existing.get('name', 'juego desconocido')}.")
         try:
             game = manual.add_rom_game(self.store, {"name": name.strip(), "path": candidate["path"],
@@ -2217,7 +2280,20 @@ class Api:
                                                      "catalogSlug": catalog_slug}, self._roots())
         except manual.ManualError as e:
             raise ApiError(400, str(e))
+        self._reveal(game["id"])
         return {"ok": True, "id": game["id"], "name": game["name"]}
+
+    def _reveal(self, game_id: str) -> bool:
+        return library_paths.reveal(self.store, game_id, load_json(self.store.dir / "config.json", {}))
+
+    def _listed_id(self, game_id: str) -> str:
+        """«Ya en tu biblioteca» solo si el juego se ve: uno oculto por una carpeta retirada se puede volver a añadir."""
+        config = load_json(self.store.dir / "config.json", {})
+        for game in self.store.games():
+            if game.get("id") == game_id and game.get("ports") and not any(
+                    library_paths.port_visible(game, port, config) for port in game["ports"]):
+                return ""
+        return game_id
 
     def game_remove(self, q):
         if not games_refresh.unlink(self.store, q.get("id", "")):

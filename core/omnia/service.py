@@ -6,8 +6,9 @@ import signal
 import threading
 import re
 import time
+from pathlib import Path
 
-from . import __version__, audio, big_mode, discord, gamemode, importer, mangohud, online_catalog, pad, paths, security
+from . import __version__, audio, big_mode, discord, gamemode, importer, mangohud, online_catalog, pad, paths, security, steam_guide
 from .api import Api
 from .dbus import DesktopService
 from .games import refresh as games_refresh
@@ -344,6 +345,16 @@ def art_worker(store, stop: threading.Event, pause: float = 1.5, bus=None):
             stop.wait(pause if pending else 30)
 
 
+def steam_guide_worker(api, stop: threading.Event, every: float = 5.0):
+    """Con Steam cerrado, deja el botón central del mando para Omnia (o se lo devuelve a Steam si se apagó la opción)."""
+    while not stop.is_set():
+        try:
+            api.steam_guide.sync(steam_guide.enabled(api.config()))
+        except Exception as e:                      # nunca debe tumbar el servicio
+            log.debug("botón central: %s", e)
+        stop.wait(every)
+
+
 def gamemode_worker(api, mode, sessions, stop: threading.Event, every: float = 0.35):
     """Un sondeo frecuente de juegos en marcha alimenta UI, modo juego e historial. Al parar el servicio,
     el modo juego suelta lo congelado y las sesiones en curso se cierran."""
@@ -446,16 +457,24 @@ def main(argv=None, detectors=None, stop: threading.Event | None = None) -> int:
     api.discord = presence
     presence.start()
     threading.Thread(target=art_worker, args=(store, stop, 1.5, api.bus), daemon=True).start()
+    api.steam_guide = steam_guide.SteamGuide(Path.home(), store.dir / "steam-guide.json", log=log.info)
+    threading.Thread(target=steam_guide_worker, args=(api, stop), daemon=True, name="omnia-steam-guide").start()
     gm_thread = threading.Thread(target=gamemode_worker, args=(api, mode, sessions, stop), name="omnia-gamemode")
     gm_thread.start()
     ui_launcher = os.environ.get("OMNIA_UI_LAUNCHER")
     if ui_launcher and os.access(ui_launcher, os.X_OK):
         api.connection_prompt = big_mode.ConnectionPrompt(ui_launcher, api.port, log, paths.runtime_dir() / "token")
     prompt = api.connection_prompt
+    # botón central del mando: abre Big Mode o lo trae al frente (no con un juego abierto: ahí es del overlay de Steam)
+    guide = big_mode.GuideButton(enabled=lambda: steam_guide.enabled(api.config()), game_running=api.game_open,
+                                 launch=prompt.open_big_mode) if prompt else None
+
+    def consume_key(key):
+        return bool(prompt and prompt.consume(key)) or bool(guide and guide.consume(key))
     reader = pad.PadReader(api.bus, gate=lambda: api.pad_gate(not api.desktop_visible and big_mode.is_open()),
                            log=log.info,
                            on_connection_scan=prompt.update if prompt else None,
-                           consume_key=prompt.consume if prompt else None)
+                           consume_key=consume_key if prompt else None)
     reader.configure(cfg.get("pads") if isinstance(cfg.get("pads"), dict) else {})       # apodo, iconos, zona muerta y vibración de cada mando
     api.pad_reader = reader
     reader.start()
