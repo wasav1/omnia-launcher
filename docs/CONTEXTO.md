@@ -98,6 +98,8 @@ integración con Dux (botón con el logo y estado del mando dentro del popout), 
 
 ## 7. Registro de cambios
 
+- 2026-12-08 — Instalador rehecho con el diseño «B · Estudio» (elegido por el dueño) y desinstalador gráfico de la suite (`packaging/suite/uninstall.py`, tres niveles, nunca toca juegos ni partidas; entrada «Desinstalar Omnia» en el menú). Mantenimiento: actualizar, reparar o desinstalar. Pruebas automáticas y capturas offscreen; falta probar instalación y desinstalación reales. Instalador 0.4.0-47.
+- 2026-12-08: prototipos navegables del instalador, actualizador y desinstalador (`docs/prototipos-instalador.html`, diseños A–D). Pendiente de elección del dueño; nada implementado. La suite `.run` aún no tiene desinstalador.
 - 2026-12-08 — Longshot pedía el `.nup` al abrirlo desde Omnia: `--profile default` se interpretaba como carpeta relativa y creaba un perfil vacío. Ahora se pasa la ruta del perfil. Instalador 0.4.0-46.
 - 2026-12-08 — El lanzador nuevo de Longshot instala en `~/.local/share/longshot` y Omnia no lo veía. Detector `games/longshot.py`: una entrada automática por perfil, arranca con `Longshot.x86_64 play` y lee las partidas del perfil. Instalador 0.4.0-45.
 - 2026-12-08 — Omnia reconoce Dusklight (port de Zelda: Twilight Princess) por el nombre de su AppImage, como GameCube/Wii, con sus partidas `.gci`. Instalador 0.4.0-44.

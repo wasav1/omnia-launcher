@@ -100,12 +100,14 @@ def main():
         data.mkdir()
         (data / "packages").mkdir()
         (data / "version").write_text(edition + "\n")
-        for script in ("apply.sh", "setup-library.py"):
+        for script in ("apply.sh", "setup-library.py", "uninstall.py"):
             shutil.copy2(ROOT / "packaging/suite" / script, data / script)
         for archive in archives.values():
             shutil.copy2(archive, data / "packages" / archive.name)
         shutil.copy2(ROOT / "LICENSE", data / "LICENSE")
-        shutil.copy2(ROOT / "assets/branding/omnia-game-suite.svg", data / "omnia-game-suite.svg")
+        shutil.copy2(ROOT / "assets/branding/omnia-icon.svg", data / "omnia-icon.svg")
+        shutil.copy2(ROOT / "assets/fonts/HankenGrotesk.ttf", data / "HankenGrotesk.ttf")
+        shutil.copy2(ROOT / "assets/fonts/Hanken-OFL.txt", data / "Hanken-OFL.txt")
         bundle_qt(data)
         subprocess.run(["lrelease6", str(ROOT / "packaging/suite/wizard_en_US.ts"),
                         "-qm", str(data / "wizard_en_US.qm")], check=True)

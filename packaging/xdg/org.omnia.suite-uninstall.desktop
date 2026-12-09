@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Uninstall Omnia
+Name[es]=Desinstalar Omnia
+Comment=Remove Omnia while keeping your games and saves
+Comment[es]=Retira Omnia conservando tus juegos y partidas
+Exec=/usr/lib/omnia-suite/omnia-installer /usr/lib/omnia-suite --uninstall
+Icon=org.omnia.suite-uninstall
+Terminal=false
+Categories=Settings;Game;

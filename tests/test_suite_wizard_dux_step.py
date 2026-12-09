@@ -25,7 +25,7 @@ class SuiteWizardDuxStepTest(unittest.TestCase):
 
     def test_step_is_shown_only_when_dux_was_chosen(self):
         text = WIZARD.read_text()
-        self.assertIn("const bool showDux = dux && dux->isChecked();", text)
+        self.assertIn('const bool showDux = dux && QFileInfo::exists("/usr/bin/dms");', text)
         self.assertIn("duxStep->setVisible(showDux);", text)
         self.assertIn("duxSettings->setVisible(showDux);", text)
 

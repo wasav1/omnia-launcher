@@ -21,7 +21,9 @@ if [[ -e $legacy ]] && ! grep -qxF "ExecStart=$HOME/.local/bin/omnia-core" "$leg
   echo 'Hay una unidad omnia.service personalizada. Revísala antes de migrar.' >&2
   exit 1
 fi
+echo '::omnia:: 1'
 /usr/bin/pkexec /usr/bin/pacman -U --noconfirm "$ROOT"/packages/*.pkg.tar.zst
+echo '::omnia:: 3'
 vars=()
 for v in DISPLAY WAYLAND_DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE DBUS_SESSION_BUS_ADDRESS; do
   [[ -v "$v" ]] && vars+=("$v")
@@ -37,4 +39,5 @@ systemctl --user restart omnia.service
 if [[ ${1:-} == dux ]]; then
   /usr/share/omnia/dux/install.sh
 fi
+echo '::omnia:: 4'
 /usr/bin/python3 "$ROOT/setup-library.py" "${2:-}" "${3:-}" "${4:-}"

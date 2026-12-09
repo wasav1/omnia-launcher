@@ -8,7 +8,7 @@ pkgdesc="Biblioteca de juegos unificada y escritorio de juegos para CachyOS y KD
 arch=('x86_64' 'aarch64')
 url="https://github.com/wasav1/omnia-launcher"
 license=('GPL-3.0-or-later')       # coincide con el LICENSE del repositorio (GPLv3)
-makedepends=(gcc make cmake qt6-base qt6-declarative python-build python-installer python-setuptools python-wheel)
+makedepends=(gcc make cmake qt6-base qt6-declarative qt6-tools python-build python-installer python-setuptools python-wheel)
 source=("$pkgbase-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
 sha256sums=('SKIP')                # sustituir con `updpkgsums` al publicar una versión
 
@@ -17,6 +17,9 @@ build() {
   python -m build --wheel --no-isolation
   cmake -S plasma/tokenprovider -B "$srcdir/omnia-session-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/share/omnia/ui
   cmake --build "$srcdir/omnia-session-build"
+  # El mismo asistente del .run, instalado para desinstalar desde el menú
+  g++ -fPIC -std=c++17 $CXXFLAGS packaging/suite/wizard.cpp -o "$srcdir/omnia-suite-installer" $(pkg-config --cflags --libs Qt6Widgets) $LDFLAGS
+  /usr/lib/qt6/bin/lrelease packaging/suite/wizard_en_US.ts -qm "$srcdir/wizard_en_US.qm"
   cmake -S packaging/universal/gui -B "$srcdir/omnia-installer-build" -DCMAKE_BUILD_TYPE=Release
   cmake --build "$srcdir/omnia-installer-build"
 }
@@ -52,6 +55,14 @@ package_omnia-app() {
   install -Dm644 packaging/xdg/org.omnia.bigmode.desktop "$pkgdir/usr/share/applications/org.omnia.bigmode.desktop"
   install -Dm644 assets/branding/omnia-icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/org.omnia.svg"
   install -Dm644 assets/branding/omnia-bigmode-icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/org.omnia.bigmode.svg"
+  local setup="$pkgdir/usr/lib/omnia-suite"
+  install -Dm755 "$srcdir/omnia-suite-installer" "$setup/omnia-installer"
+  install -Dm644 "$srcdir/wizard_en_US.qm" "$setup/wizard_en_US.qm"
+  install -Dm644 packaging/suite/uninstall.py "$setup/uninstall.py"
+  install -Dm644 assets/branding/omnia-icon.svg "$setup/omnia-icon.svg"
+  install -Dm644 assets/fonts/HankenGrotesk.ttf "$setup/HankenGrotesk.ttf"
+  install -Dm644 packaging/xdg/org.omnia.suite-uninstall.desktop "$pkgdir/usr/share/applications/org.omnia.suite-uninstall.desktop"
+  install -Dm644 assets/branding/omnia-uninstall-icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/org.omnia.suite-uninstall.svg"
 }
 
 package_omnia-hyprland() {
